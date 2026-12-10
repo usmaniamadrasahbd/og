@@ -738,16 +738,49 @@
 
     
     /* =================================================================
-       PWA INSTALLED APP MODE (STATIC MATERIAL 3 TOP BAR + FIXED PILL NAV)
+       PWA INSTALLED APP MODE (NATIVE FEEL, COPY-BLOCK, CURVED TOP, FIXED PILL)
        ================================================================= */
-    html.uz-pwa-mode, html.uz-pwa-mode body { overscroll-behavior-y: contain; -webkit-user-select: none; user-select: none; }
-    html.uz-pwa-mode input, html.uz-pwa-mode textarea, html.uz-pwa-mode p { -webkit-user-select: text; user-select: text; }
+    html.uz-pwa-mode, html.uz-pwa-mode body {
+      overscroll-behavior-y: contain;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    html.uz-pwa-mode * {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    html.uz-pwa-mode input,
+    html.uz-pwa-mode textarea {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
     html.uz-pwa-mode #portal-web-header { display: none !important; }
     html.uz-pwa-mode #pwa-top-bar { display: flex !important; }
     html.uz-pwa-mode #pwa-bottom-nav { display: flex !important; }
     html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.75rem !important; }
     html.uz-pwa-mode #floating-contact-bar { bottom: 5.6rem !important; }
-    html.uz-pwa-mode #portal-main { padding-top: 0.9rem !important; }
+
+    /* Curved Top Sheet Scroll Effect (Messages / Native App Style) */
+    html.uz-pwa-mode body {
+      background-color: #EEF0F3;
+    }
+    html.dark.uz-pwa-mode body {
+      background-color: #141418;
+    }
+    html.uz-pwa-mode #portal-main {
+      background-color: var(--bg-canvas);
+      border-top-left-radius: 1.75rem;
+      border-top-right-radius: 1.75rem;
+      padding-top: 1.1rem !important;
+      min-height: calc(100dvh - 56px);
+      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.05);
+    }
+    html.dark.uz-pwa-mode #portal-main {
+      box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.45);
+    }
 
     /* True Separate Full-Screen View on Non-Home Tabs */
     html.uz-pwa-mode.uz-pwa-screen-active #portal-main > section:not(#pwa-tab-screen),
@@ -757,33 +790,44 @@
       display: none !important;
     }
     html.uz-pwa-mode.uz-pwa-screen-active #portal-main {
-      padding-top: 1rem !important;
       padding-bottom: 6.25rem !important;
-      min-height: calc(100dvh - 56px);
     }
 
-    /* Static Material 3 Elevated Top Bar (Fixed from Start, Flat Bottom) */
+    /* Smooth Native Screen Transition */
+    @keyframes uzPwaScreenIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .uz-pwa-screen-anim {
+      animation: uzPwaScreenIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Tactile Card Press in App Mode */
+    html.uz-pwa-mode .edu-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Static Material 3 Elevated Top Bar (Blends seamlessly into Curved Sheet) */
     .uz-pwa-top-bar {
       height: 56px;
-      background-color: #F3F4F6;
-      border-bottom: 1px solid #E2E5EA;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      background-color: #EEF0F3;
+      border-bottom: none;
       border-radius: 0 !important;
     }
     html.dark .uz-pwa-top-bar {
       background-color: #141418;
-      border-bottom: 1px solid #242429;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      border-bottom: none;
     }
 
-    /* Rock-Solid Fixed 5-Column Bottom Pill Dock (Zero Shifting) */
+    /* Medium Fixed-Width Bottom Pill Dock (Active Tab Expands, Outer Dock Never Shifts) */
     .uz-pwa-pill-dock {
-      width: min(calc(100vw - 24px), 388px);
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(calc(100vw - 28px), 344px);
+      height: 56px;
+      display: flex;
       align-items: center;
-      gap: 2px;
-      padding: 5px;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(22px) saturate(180%);
@@ -798,37 +842,52 @@
     }
 
     .uz-pwa-tab {
-      width: 100%;
-      height: 48px;
-      display: flex;
-      flex-direction: column;
+      flex: 1 1 0;
+      height: 44px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 4px 2px;
+      padding: 0 8px;
       border-radius: 9999px;
       color: var(--text-muted);
       background: transparent;
       border: none;
       cursor: pointer;
-      transition: background-color 0.22s ease, color 0.22s ease, transform 0.16s ease;
+      transition: flex-grow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.24s ease,
+                  color 0.22s ease,
+                  padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.16s ease;
     }
-    .uz-pwa-tab:active { transform: scale(0.95); }
+    .uz-pwa-tab:active { transform: scale(0.94); }
     .uz-pwa-tab-lbl {
-      display: block;
-      max-width: 100%;
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
-      line-height: 1.1;
-      padding: 0 2px;
+      transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.22s ease,
+                  margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .uz-pwa-tab.active {
+      flex: 2.15 1 0;
       background: var(--brand-fill, var(--brand));
       color: var(--brand-contrast, #FFFFFF);
+      padding: 0 14px;
       box-shadow: 0 4px 14px -4px rgba(var(--brand-rgb), 0.55);
+    }
+    .uz-pwa-tab.active .uz-pwa-tab-lbl {
+      max-width: 88px;
+      opacity: 1;
+      margin-left: 6px;
+    }
+    html[dir="rtl"] .uz-pwa-tab.active .uz-pwa-tab-lbl {
+      margin-left: 0;
+      margin-right: 6px;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -881,27 +940,6 @@
   </style>
 </head>
 <body class="antialiased">
-  <!-- PWA IN-APP SPLASH SCREEN -->
-  <div id="uz-pwa-splash" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-300" style="background-color:#FBFAF2;">
-    <div></div>
-    <img src="./logo-512.png" alt="Logo" class="w-36 h-36 object-contain" />
-    <div class="text-center text-xs font-semibold tracking-wide select-none">
-      <span style="color:#71717A;">From </span><span style="color:#0D9488;font-weight:800;">UZverse</span>
-    </div>
-  </div>
-
-
-  <!-- SAMPLE MODE TOP RIBBON -->
-  <div id="sample-mode-bar" class="hidden no-print sticky top-0 z-50 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-white px-3 py-2">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-      <span class="px-2.5 py-0.5 rounded-full brand-bg text-white font-bold text-[11px]">ডেমো স্যাম্পল</span>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button type="button" onclick="switchSampleMode('qawmi')" id="smp-btn-qawmi" class="px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 cursor-pointer">কওমি মাদ্রাসা</button>
-        <button type="button" onclick="switchSampleMode('alia')" id="smp-btn-alia" class="px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 cursor-pointer">আলিয়া মাদ্রাসা</button>
-        <button type="button" onclick="switchSampleMode('school')" id="smp-btn-school" class="px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 cursor-pointer">স্কুল ও কলেজ</button>
-        <a href="?" class="px-2.5 py-1 rounded-full border border-zinc-700 text-zinc-300 hover:text-white">মূল সাইট</a>
-      </div>
-    </div>
   </div>
 
   <!-- MAINTENANCE MODE SCREEN -->
@@ -1118,7 +1156,7 @@
           <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
           <span id="pwa-bell-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold flex items-center justify-center shadow"></span>
         </button>
-        <button id="pwa-top-profile-btn" type="button" onclick="selectPwaNavTab('account')" aria-label="Account" class="w-9 h-9 rounded-full bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden cursor-pointer transition-transform active:scale-95 shrink-0">
+        <button id="pwa-top-profile-btn" type="button" onclick="selectPwaNavTab('account')" aria-label="Account" class="w-9 h-9 rounded-xl bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden p-1 cursor-pointer transition-transform active:scale-95 shrink-0">
           <img src="./logo-192.png" alt="Account" class="w-full h-full object-cover" />
         </button>
       </div>
@@ -1679,8 +1717,8 @@
       // Cloudinary (ফ্রি ২৫ GB মিডিয়া ও PDF হোস্টিং — Google Drive-এর বিকল্প)
       cloudinaryCloudName: "sytrq73w",
       cloudinaryUploadPreset: "madrasah_upload",
-      fcmVapidKey: "",
-      fcmWorkerUrl: "",
+      fcmVapidKey: "BAUiOX1gx1cHY_Lh3lLqOsjpXp0Lqve0CLKg9skxkzuDcD4sp02PpcuaH-eFslRLjLkMybZuVrytZo6nyf95azY",
+      fcmWorkerUrl: "https://usmania-push.usmaniamadrasah-bd.workers.dev",
       driveWebhook: "",
       previewWorkerUrl: "",
       supportWhatsApp: "8801822295407"
@@ -1777,152 +1815,6 @@
         links: [
           { title: "বেফাকুল মাদারিস", url: "https://wifaqbd.org" },
           { title: "আল-হাইআতুল উলয়া", url: "https://al-haiatululya.com" }
-        ]
-      },
-      alia: {
-        isMadrasah: true,
-        label: "আলিয়া মাদ্রাসা",
-        codeLabel: "ইআইআইএন নম্বর",
-        studentIdLabel: "শিক্ষার্থী আইডি",
-        classLabel: "শ্রেণি / বর্ষ",
-        litDefaultTitle: "সাহিত্য ও দেয়ালিকা",
-        defaultClasses: ["ইবতেদায়ী ১ম", "ইবতেদায়ী ২য়", "ইবতেদায়ী ৩য়", "ইবতেদায়ী ৪র্থ", "ইবতেদায়ী ৫ম", "দাখিল ৬ষ্ঠ", "দাখিল ৭ম", "দাখিল ৮ম", "দাখিল ৯ম", "দাখিল ১০ম", "আলিম ১ম বর্ষ", "আলিম ২য় বর্ষ", "ফাজিল", "কামিল"],
-        headTitle: "অধ্যক্ষ",
-        chairTitle: "সভাপতি",
-        committeeTitle: "পরিচালনা পর্ষদ",
-        deptSuggestions: ["ইবতেদায়ী বিভাগ", "দাখিল বিভাগ", "আলিম বিভাগ", "ফাজিল বিভাগ", "কামিল বিভাগ"],
-        featurePresets: [
-          { icon: "book-open", title: "দ্বীনি ও আধুনিক শিক্ষার সমন্বয়", desc: "কুরআন-হাদিসের পাশাপাশি বিজ্ঞান, ইংরেজি ও আইসিটি শিক্ষার বিশেষ গুরুত্ব।" },
-          { icon: "monitor", title: "মাল্টিমিডিয়া শ্রেণিকক্ষ ও ল্যাব", desc: "ডিজিটাল কনটেন্ট, বিজ্ঞান ও কম্পিউটার ল্যাবের মাধ্যমে ব্যবহারিক পাঠদান।" },
-          { icon: "award", title: "বোর্ড পরীক্ষায় শতভাগ সাফল্য", desc: "দাখিল ও আলিম পরীক্ষায় নিয়মিত জিপিএ ৫ ও বৃত্তি অর্জন।" },
-          { icon: "shield-check", title: "নিরাপদ ক্যাম্পাস ও নৈতিক চর্চা", desc: "সিসিটিভি নিয়ন্ত্রিত ক্যাম্পাস ও ইসলামিক আদব-কায়দার অনুশীলন।" }
-        ],
-        faqPresets: [
-          { q: "দাখিল ও আলিমে বিজ্ঞান বিভাগ আছে কি?", a: "হ্যাঁ, সাধারণ বিভাগের পাশাপাশি বিজ্ঞান ও আইসিটি বিষয়ে পাঠদানের পূর্ণ সুযোগ রয়েছে।" },
-          { q: "অফিস সময়সূচি কখন?", a: "রবিবার থেকে বৃহস্পতিবার সকাল ৯:০০টা থেকে বিকেল ৪:০০টা পর্যন্ত অফিস খোলা থাকে।" },
-          { q: "ভর্তি সংক্রান্ত তথ্য ও কাগজপত্র কী লাগে?", a: "ভর্তি তথ্য সেকশনে প্রয়োজনীয় কাগজপত্র ও সময়সূচি বিস্তারিত দেওয়া আছে।" },
-          { q: "পরীক্ষার রুটিন ও ফলাফল কীভাবে জানা যাবে?", a: "পোর্টালের নোটিশ বোর্ড ও সাধারণ রেজাল্ট অপশন থেকে সরাসরি রুটিন ও মার্কশিট দেখা যাবে।" }
-        ],
-        boards: ["বাংলাদেশ মাদ্রাসা শিক্ষা বোর্ড", "ইসলামি আরবি বিশ্ববিদ্যালয়"],
-        links: [
-          { title: "মাদ্রাসা বোর্ড", url: "https://bmeb.gov.bd" },
-          { title: "আরবি বিশ্ববিদ্যালয়", url: "https://iau.edu.bd" },
-          { title: "মাদ্রাসা শিক্ষা অধিদপ্তর", url: "https://dme.gov.bd" }
-        ]
-      },
-      school: {
-        isMadrasah: false,
-        label: "স্কুল",
-        codeLabel: "ইআইআইএন নম্বর",
-        studentIdLabel: "শিক্ষার্থী আইডি",
-        classLabel: "শ্রেণি",
-        litDefaultTitle: "সাহিত্য ও সহশিক্ষা",
-        defaultClasses: ["প্লে", "নার্সারি", "কেজি", "১ম শ্রেণি", "২য় শ্রেণি", "৩য় শ্রেণি", "৪র্থ শ্রেণি", "৫ম শ্রেণি", "৬ষ্ঠ শ্রেণি", "৭ম শ্রেণি", "৮ম শ্রেণি", "৯ম শ্রেণি", "১০ম শ্রেণি"],
-        headTitle: "প্রধান শিক্ষক",
-        chairTitle: "সভাপতি",
-        committeeTitle: "ম্যানেজিং কমিটি",
-        deptSuggestions: ["প্রাথমিক শাখা", "বিজ্ঞান বিভাগ", "মানবিক বিভাগ", "ব্যবসায় শিক্ষা বিভাগ"],
-        featurePresets: [
-          { icon: "award", title: "মানসম্মত ও সৃজনশীল পাঠদান", desc: "অভিজ্ঞ শিক্ষকমণ্ডলীর নিবিড় তত্ত্বাবধানে প্রতিটি শিক্ষার্থীর যত্নশীল পাঠদান।" },
-          { icon: "monitor", title: "ডিজিটাল ক্লাসরুম ও বিজ্ঞান ল্যাব", desc: "আধুনিক আইসিটি ল্যাব এবং ব্যবহারিক বিজ্ঞান পরীক্ষাগার।" },
-          { icon: "shield-check", title: "সুশৃঙ্খল ও নিরাপদ ক্যাম্পাস", desc: "সিসিটিভি মনিটরিং, বিশুদ্ধ পানীয় জল এবং পরিচ্ছন্ন খেলার মাঠ।" },
-          { icon: "sparkles", title: "সহশিক্ষা ও সাংস্কৃতিক কার্যক্রম", desc: "বিতর্ক, ক্রীড়া, স্কাউটিং ও বিজ্ঞান মেলায় নিয়মিত অংশগ্রহণ।" }
-        ],
-        faqPresets: [
-          { q: "বিদ্যালয়ের ক্লাস সময়সূচি কী?", a: "রবিবার থেকে বৃহস্পতিবার সকাল ১০:০০টা থেকে বিকেল ৪:০০টা পর্যন্ত নিয়মিত ক্লাস চলে।" },
-          { q: "পরীক্ষার রুটিন ও রেজাল্ট কীভাবে দেখব?", a: "এই ওয়েবসাইটের নোটিশ বোর্ড ও সাধারণ রেজাল্ট অপশন থেকে সরাসরি রুটিন ও ফলাফল দেখা যাবে।" },
-          { q: "নতুন শ্রেণিতে ভর্তির জন্য কী কী কাগজপত্র প্রয়োজন?", a: "অনলাইন জন্ম নিবন্ধন সনদ, ২ কপি ছবি, পূর্ববর্তী শ্রেণির ছাড়পত্র ও অভিভাবকের এনআইডি ফটোকপি প্রয়োজন।" },
-          { q: "বিদ্যালয়ে সহশিক্ষা ও ক্রীড়া কার্যক্রম চালু আছে কি?", a: "হ্যাঁ, নিয়মিত ক্রীড়া, বিতর্ক, বিজ্ঞান মেলা ও সাংস্কৃতিক প্রতিযোগিতার আয়োজন করা হয়।" }
-        ],
-        boards: [
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, ঢাকা",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, চট্টগ্রাম",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, রাজশাহী",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, কুমিল্লা",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, যশোর",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, বরিশাল",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, সিলেট",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, দিনাজপুর",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, ময়মনসিংহ",
-          "বাংলাদেশ কারিগরি শিক্ষা বোর্ড"
-        ],
-        links: [
-          { title: "মাউশি অধিদপ্তর", url: "https://dshe.gov.bd" },
-          { title: "বোর্ড ফলাফল", url: "http://www.educationboardresults.gov.bd" },
-          { title: "এনসিটিবি", url: "https://nctb.gov.bd" }
-        ]
-      },
-      college: {
-        isMadrasah: false,
-        label: "কলেজ",
-        codeLabel: "ইআইআইএন নম্বর",
-        studentIdLabel: "রেজিস্ট্রেশন নম্বর",
-        classLabel: "শ্রেণি / বর্ষ",
-        litDefaultTitle: "সাহিত্য ও সহশিক্ষা",
-        defaultClasses: ["একাদশ শ্রেণি", "দ্বাদশ শ্রেণি", "ডিগ্রি ১ম বর্ষ", "ডিগ্রি ২য় বর্ষ", "ডিগ্রি ৩য় বর্ষ", "অনার্স ১ম বর্ষ", "অনার্স ২য় বর্ষ", "অনার্স ৩য় বর্ষ", "অনার্স ৪র্থ বর্ষ"],
-        headTitle: "অধ্যক্ষ",
-        chairTitle: "সভাপতি",
-        committeeTitle: "গভর্নিং বডি",
-        deptSuggestions: ["বিজ্ঞান বিভাগ", "মানবিক বিভাগ", "ব্যবসায় শিক্ষা বিভাগ", "স্নাতক ও অনার্স বিভাগ"],
-        featurePresets: [
-          { icon: "graduation-cap", title: "উচ্চশিক্ষা ও ক্যারিয়ার গাইডলাইন", desc: "বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি ও আধুনিক সৃজনশীল পাঠদান।" },
-          { icon: "flask-conical", title: "সমৃদ্ধ বিজ্ঞানাগার ও লাইব্রেরি", desc: "পদার্থ, রসায়ন, জীববিজ্ঞান ও আইসিটি ল্যাব এবং বিশাল বইয়ের সংগ্রহশালা।" },
-          { icon: "award", title: "বোর্ড পরীক্ষায় ঈর্ষণীয় সাফল্য", desc: "প্রতিবছর এইচএসসি ও স্নাতক পরীক্ষায় ধারাবাহিক সাফল্য ও বৃত্তি অর্জন।" },
-          { icon: "shield-check", title: "সুশৃঙ্খল ও নিরাপদ ক্যাম্পাস", desc: "অভিজ্ঞ শিক্ষকমণ্ডলীর তত্ত্বাবধানে শৃঙ্খলাপূর্ণ ও নিরিবিলি শিক্ষার পরিবেশ।" }
-        ],
-        faqPresets: [
-          { q: "কলেজ অফিস ও একাডেমিক তথ্য কীভাবে জানব?", a: "অফিস সময়ে ক্যাম্পাসে যোগাযোগ করুন অথবা নোটিশ বোর্ড ও ভর্তি তথ্য সেকশন অনুসরণ করুন।" },
-          { q: "বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা—সব শাখাই কি আছে?", a: "হ্যাঁ, শিক্ষার্থীদের আগ্রহের ভিত্তিতে প্রতিটি শাখায় অভিজ্ঞ শিক্ষকদের মাধ্যমে পাঠদান করা হয়।" },
-          { q: "কলেজে আইসিটি ও বিজ্ঞান ল্যাব সুবিধা আছে কি?", a: "হ্যাঁ, নিয়মিত ব্যবহারিক ক্লাসের জন্য আধুনিক কম্পিউটার ও বিজ্ঞান ল্যাব রয়েছে।" },
-          { q: "অভ্যন্তরীণ পরীক্ষার ফলাফল কোথায় দেখা যাবে?", a: "পোর্টালের তথ্য ও সেবা মেনু থেকে সাধারণ রেজাল্ট অপশনে রোল নম্বর দিয়ে ফলাফল দেখা যাবে।" }
-        ],
-        boards: [
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, ঢাকা",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, চট্টগ্রাম",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, রাজশাহী",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, কুমিল্লা",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, যশোর",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, বরিশাল",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, সিলেট",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, দিনাজপুর",
-          "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, ময়মনসিংহ",
-          "জাতীয় বিশ্ববিদ্যালয়",
-          "বাংলাদেশ কারিগরি শিক্ষা বোর্ড"
-        ],
-        links: [
-          { title: "মাউশি অধিদপ্তর", url: "https://dshe.gov.bd" },
-          { title: "জাতীয় বিশ্ববিদ্যালয়", url: "https://nu.ac.bd" },
-          { title: "বোর্ড ফলাফল", url: "http://www.educationboardresults.gov.bd" }
-        ]
-      },
-      university: {
-        isMadrasah: false,
-        label: "বিশ্ববিদ্যালয়",
-        codeLabel: "ইউজিসি কোড",
-        studentIdLabel: "আইডি নম্বর",
-        classLabel: "সেমিস্টার / বর্ষ",
-        litDefaultTitle: "সাহিত্য ও গবেষণা",
-        defaultClasses: ["১ম সেমিস্টার", "২য় সেমিস্টার", "৩য় সেমিস্টার", "৪র্থ সেমিস্টার", "৫ম সেমিস্টার", "৬ষ্ঠ সেমিস্টার", "৭ম সেমিস্টার", "৮ম সেমিস্টার"],
-        headTitle: "উপাচার্য",
-        chairTitle: "চেয়ারম্যান",
-        committeeTitle: "সিন্ডিকেট ও ট্রাস্টি বোর্ড",
-        deptSuggestions: ["বিজ্ঞান ও প্রকৌশল অনুষদ", "ব্যবসায় প্রশাসন অনুষদ", "কলা ও মানবিক অনুষদ", "আইন অনুষদ"],
-        featurePresets: [
-          { icon: "cpu", title: "আধুনিক গবেষণা ও ইনোভেশন ল্যাব", desc: "আন্তর্জাতিক মানের সিলেবাস, প্রজেক্ট ল্যাব ও ইন্ডাস্ট্রি কোলাবোরেশন।" },
-          { icon: "globe", title: "অভিজ্ঞ ফ্যাকাল্টি ও স্কলারশিপ", desc: "মেধাবী শিক্ষার্থীদের জন্য বিশেষ ওয়েভার ও বৃত্তির সুবিধা।" },
-          { icon: "book-open", title: "সমৃদ্ধ ডিজিটাল লাইব্রেরি", desc: "দেশি-বিদেশি জার্নাল, ই-বুক ও গবেষণাপত্রের সহজ প্রবেশাধিকার।" },
-          { icon: "sparkles", title: "ক্লাব ও ক্যারিয়ার ডেভেলপমেন্ট", desc: "প্রোগ্রামিং, ডিবেট, রিসার্চ ক্লাব ও জব প্লেসমেন্ট সহায়তা।" }
-        ],
-        faqPresets: [
-          { q: "সেমিস্টার রুটিন ও রেজাল্ট কোথায় পাব?", a: "পোর্টালের নোটিশ বোর্ড ও সাধারণ রেজাল্ট সেকশন থেকে নিয়মিত আপডেট জানা যাবে।" },
-          { q: "মেধাবৃত্তি ও টিউশন ওয়েভারের সুযোগ আছে কি?", a: "হ্যাঁ, সেমিস্টার ফলাফল ও মেধার ভিত্তিতে আকর্ষণীয় বৃত্তি ও ওয়েভারের ব্যবস্থা রয়েছে।" },
-          { q: "ভর্তি ও অনুষদ সংক্রান্ত তথ্য কখন জানা যাবে?", a: "অফিস চলাকালীন সময়ে অ্যাডমিশন অফিসে সরাসরি অথবা ভর্তি তথ্য সেকশনের নম্বরে যোগাযোগ করা যাবে।" },
-          { q: "গবেষণা ও ল্যাব সুবিধা কেমন?", a: "প্রতিটি অনুষদের জন্য আধুনিক ল্যাবরেটরি ও অভিজ্ঞ শিক্ষকদের তত্ত্বাবধানে গবেষণার সুযোগ রয়েছে।" }
-        ],
-        boards: ["বাংলাদেশ বিশ্ববিদ্যালয় মঞ্জুরী কমিশন", "নিজস্ব সিন্ডিকেট"],
-        links: [
-          { title: "ইউজিসি বাংলাদেশ", url: "https://ugc.gov.bd" },
-          { title: "শিক্ষা মন্ত্রণালয়", url: "https://shed.gov.bd" }
         ]
       }
     };
@@ -2920,7 +2812,7 @@
 
     function createEmptyState(type = "") {
       const safeType = type || "school";
-      const meta = INSTITUTION_META[safeType] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[safeType] || INSTITUTION_META.qawmi;
       const m = isMadrasahType(safeType);
       return {
         isConfigured: false,
@@ -2948,6 +2840,7 @@
         nameEn: "",
         nameAr: "",
         shortName: "",
+        appName: "Al-Usmania",
         customLinks: [],
         translations: { en: {}, ar: {}, ur: {}, hi: {} },
         langSettings: {
@@ -3135,6 +3028,7 @@
       if (!s.cardShadow || !["soft","deep","none"].includes(s.cardShadow)) s.cardShadow = "soft";
       if (!s.heroStatsStyle) s.heroStatsStyle = "glass";
       if (typeof s.shortName === "undefined") s.shortName = "";
+      if (typeof s.appName === "undefined" || !s.appName) s.appName = "Al-Usmania";
       if (typeof s.shareImage === "undefined") s.shareImage = "";
       if (!Array.isArray(s.academicYears) || !s.academicYears.length) s.academicYears = ["২০২৬", "২০২৫"];
       if (!Array.isArray(s.sports)) s.sports = [];
@@ -3598,287 +3492,7 @@
     // =====================================================================
     // 3. 3 COMPLETE REALISTIC DEMO SAMPLES (?sample=qawmi | alia | school)
     // =====================================================================
-    function buildSampleState(kind) {
-      const futureDate = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 16);
-
-      if (kind === "qawmi") {
-        const s = createEmptyState("qawmi");
-        Object.assign(s, {
-          isConfigured: true,
-          adminEmail: "demo@qawmi.campus",
-          adminPassword: "demo",
-          brandColor: "#10B981",
-          heroLayout: "split",
-          name: "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা",
-          nameEn: "Jamia Usmania Arabia Madrasah",
-          nameAr: "الجامعة العثمانية العربية",
-          board: "বেফাকুল মাদারিসিল আরাবিয়া বাংলাদেশ",
-          codeValue: "৪৫৮২",
-          estYear: "১৯৯৮",
-          studentCountManual: "৪৫০+",
-          studentMode: "শুধু ছাত্র",
-          phone: "০১৭১১-০০০০০০",
-          whatsapp: "০১৭১১-০০০০০০",
-          address: "আংগারিয়া বাজার, শরীয়তপুর সদর, শরীয়তপুর",
-          officeHours: "শনিবার – বৃহস্পতিবার • সকাল ৮:০০টা – দুপুর ২:০০টা",
-          heroTitle: "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা",
-          heroTitleEn: "Jamia Usmania Arabia Madrasah",
-          heroTitleAr: "الجامعة العثمانية العربية",
-          heroDesc: "কুরআন, হাদিস ও আদর্শ ইসলামি শিক্ষার মাধ্যমে যোগ্য আলেম ও চরিত্রবান প্রজন্ম গড়ে তোলার একটি বিশ্বস্ত দ্বীনি শিক্ষাপ্রতিষ্ঠান।",
-          heroDescEn: "A trusted Islamic institution dedicated to nurturing scholars and righteous generations through Quran, Hadith, and authentic Islamic education.",
-          heroDescAr: "مؤسسة تعليمية إسلامية رائدة تعنى بتعليم القرآن الكريم والحديث الشريف وبناء جيل صالح.",
-          history: "১৯৯৮ সালে শরীয়তপুরের আংগারিয়ায় এলাকার দ্বীনদার মুরব্বি ও ওলামায়ে কেরামের উদ্যোগে এই মাদ্রাসা প্রতিষ্ঠিত হয়। বর্তমানে নূরানী, হিফজ ও দাওরায়ে হাদিস পর্যন্ত চার শতাধিক আবাসিক ও অনাবাসিক শিক্ষার্থী অধ্যয়নরত আছে।",
-          mapQuery: "Angaria, Shariatpur, Bangladesh",
-          socials: { facebook: "https://facebook.com", youtube: "https://youtube.com", whatsapp: "https://wa.me/8801711000000", instagram: "", website: "", email: "info@jamiausmania.edu" },
-          head: { title: "মুহতামিম", name: "মাওলানা আব্দুর রহমান", phone: "০১৭১১-১১১১১১", photo: "", message: "ইলমে দ্বীন অর্জন ও সুন্নতে নববীর অনুসরণই প্রকৃত সফলতার পথ। আমরা প্রতিটি শিক্ষার্থীর আমল, আখলাক ও পড়াশোনার প্রতি সমান যত্নশীল।" },
-          chair: { title: "সভাপতি", name: "হাজী মুহাম্মদ ইসমাইল হোসেন", phone: "০১৭১১-২২২২২২", photo: "", message: "দ্বীনি শিক্ষার প্রসারে এলাকাবাসী ও শুভানুধ্যায়ীদের সহযোগিতায় আমাদের প্রতিষ্ঠান এগিয়ে চলেছে।" },
-          features: INSTITUTION_META.qawmi.featurePresets,
-          departments: [
-            { name: "নূরানী ও মক্তব বিভাগ", headName: "মাওলানা জুবায়ের আহমদ", headPhone: "০১৭১১-৩৩৩৩৩৩", classes: "প্লে, নূরানী ১ম – ৩য়", desc: "সহীহ তাজভীদসহ কুরআন শিক্ষা এবং বাংলা, ইংরেজি ও গণিতের মজবুত ভিত্তি।" },
-            { name: "হিফজুল কুরআন বিভাগ", headName: "হাফেজ মাওলানা ইউসুফ", headPhone: "০১৭১১-৪৪৪৪৪৪", classes: "নাজেরা ও হিফজ", desc: "আন্তর্জাতিক মানের তিলাওয়াত ও হিফজ মশকের বিশেষ তত্ত্বাবধান।" },
-            { name: "কিতাব বিভাগ", headName: "মুফতি সাদিকুর রহমান", headPhone: "০১৭১১-৫৫৫৫৫৫", classes: "ইবতেদায়ী থেকে দাওরায়ে হাদিস", desc: "বেফাক ও হাইআতুল উলয়া বোর্ডের সিলেবাস অনুযায়ী গভীর ইলমি পাঠদান।" }
-          ],
-          admissionInfo: {
-            enabled: true,
-            schedule: "আগামী ১লা শাওয়াল থেকে ১৫ই শাওয়াল পর্যন্ত প্রতিদিন সকাল ৯:০০টা থেকে দুপুর ১:০০টা পর্যন্ত ভর্তি কার্যক্রম চলবে।",
-            eligibleClasses: "নূরানী, হিফজ, ইবতেদায়ী, মিজান, নাহবেমীর, হেদায়াতুন্নাহু, কাফিয়া, শরহে বেকায়া, জালালাইন, মেশকাত ও দাওরায়ে হাদিস।",
-            documents: "১. শিক্ষার্থীর জন্ম নিবন্ধন সনদের ফটোকপি\n২. পাসপোর্ট সাইজের ২ কপি রঙিন ছবি\n৩. পূর্ববর্তী প্রতিষ্ঠানের ছাড়পত্র বা নম্বরপত্র\n৪. অভিভাবকের জাতীয় পরিচয়পত্রের ফটোকপি",
-            feesAndRules: "আবাসিক ও অনাবাসিক উভয় ব্যবস্থা রয়েছে। এতিম ও অসচ্ছল মেধাবী শিক্ষার্থীদের জন্য লিল্লাহ বোর্ডিং ও বিশেষ ছাড়ে অধ্যয়নের সুযোগ আছে।",
-            contactName: "মুফতি সাদিকুর রহমান",
-            contactPhone: "০১৭১১-৫৫৫৫৫৫"
-          },
-          literature: [
-            { id: "lit1", title: "ইলমে দ্বীনের মর্যাদা ও তালিবে ইলমের আদব", category: "প্রবন্ধ", author: "মুফতি সাদিকুর রহমান", authorRole: "মুফতি ও মুহাদ্দিস", date: "২৮/১১/২০২৬", body: "ইসলামে জ্ঞান অর্জনের গুরুত্ব অপরিসীম। কুরআন ও হাদিসে তালিবে ইলম তথা দ্বীনি জ্ঞান অন্বেষণকারীর উচ্চ মর্যাদার কথা বর্ণিত হয়েছে।\n\nএকজন আদর্শ শিক্ষার্থীর প্রথম গুণ হলো ইখলাস বা একমাত্র আল্লাহর সন্তুষ্টির নিয়ত রাখা। উস্তাদগণের সম্মান, সময়ের সঠিক ব্যবহার এবং কিতাবের প্রতি গভীর ভালোবাসা মানুষকে প্রকৃত আলেম হিসেবে গড়ে তোলে।" },
-            { id: "lit2", title: "রহমতের নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম", category: "সীরাত", author: "আব্দুল্লাহ আল মামুন", authorRole: "জামাত • মেশকাত", date: "২৪/১১/২০২৬", body: "আইয়ামে জাহেলিয়াতের অন্ধকার দূর করে মানবজাতিকে আলোর পথ দেখাতে আগমন করেছিলেন বিশ্বনবী হযরত মুহাম্মদ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম।\n\nতাঁর ক্ষমা, উদারতা, সত্যবাদিতা ও ন্যায়বিচার আজও সমগ্র বিশ্বের জন্য সর্বোত্তম আদর্শ।" },
-            { id: "lit3", title: "মাদ্রাসার আঙিনায় ভোরের আলো", category: "কবিতা", author: "মাহমুদুল হাসান", authorRole: "জামাত • শরহে বেকায়া", date: "২০/১১/২০২৬", body: "ফজরের আজানে জাগে শান্ত এই গ্রাম,\nকুরআনের সুরে ভরে হৃদয়ের ধাম।\nসফেদ পাঞ্জাবি আর পবিত্র মন,\nইলমের পথে চলে নবীন জীবন।" }
-          ],
-          notices: [
-            { id: "sn1", title: "আগামীকাল সকাল ৭:৪০ মিনিটে সকল বিভাগের নিয়মিত দরস শুরু হবে", category: "সাধারণ", date: "০১/১২/২০২৬", body: "বার্ষিক মাহফিল ও প্রতিযোগিতার ছুটি শেষে আগামীকাল যথাসময়ে সকল শিক্ষার্থীকে উপস্থিত থাকার নির্দেশ দেওয়া হলো।", pinned: true },
-            { id: "sn2", title: "বার্ষিক পরীক্ষার সাধারণ ফলাফল প্রকাশিত হয়েছে", category: "পরীক্ষা", date: "২৮/১১/২০২৬", body: "অনলাইন সেবা থেকে সাধারণ রেজাল্ট অপশনে মিজান জামাতের রোল ১০১ বা ১০২ লিখে মার্কশিট দেখা ও প্রিন্ট করা যাবে।", pinned: true },
-            { id: "sn3", title: "বার্ষিক ওয়াজ মাহফিল ও দস্তারবন্দী সম্মেলন উপলক্ষে বিশেষ ঘোষণা", category: "অনুষ্ঠান", date: "২২/১১/২০২৬", body: "দেশবরেণ্য ওলামায়ে কেরামের উপস্থিতিতে আগামী মাসে বার্ষিক মাহফিল অনুষ্ঠিত হবে।" }
-          ],
-          routine: [
-            { day: "শনিবার", className: "মিজান", time: "০৮:০০ – ০৯:০০", subject: "মিজানুস সরফ", teacher: "মুফতি সাদিকুর রহমান" },
-            { day: "শনিবার", className: "মিজান", time: "০৯:০০ – ১০:০০", subject: "নাহবেমীর", teacher: "মাওলানা রাশেদুল ইসলাম" },
-            { day: "রবিবার", className: "মিজান", time: "০৮:০০ – ০৯:০০", subject: "কুরআন ও তাজভীদ", teacher: "হাফেজ মাওলানা ইউসুফ" },
-            { day: "সোমবার", className: "হিফজ", time: "০৬:০০ – ০৮:০০", subject: "সবক ও সাতসবক", teacher: "হাফেজ মাওলানা ইউসুফ" }
-          ],
-          examRoutine: [
-            { examName: "বার্ষিক", className: "মিজান", subject: "মিজানুস সরফ", date: "১৫/১২/২০২৬", time: "সকাল ৯:০০টা" },
-            { examName: "বার্ষিক", className: "মিজান", subject: "নাহবেমীর", date: "১৭/১২/২০২৬", time: "সকাল ৯:০০টা" },
-            { examName: "বার্ষিক", className: "মিজান", subject: "কুরআন ও তাজভীদ", date: "১৯/১২/২০২৬", time: "সকাল ৯:০০টা" }
-          ],
-          holidays: [
-            { title: "পবিত্র রমজান ও ঈদুল ফিতর", date: "১০ রমজান – ১০ শাওয়াল", days: "৩০ দিন" },
-            { title: "পবিত্র ঈদুল আযহা", date: "৫ জিলহজ – ১৫ জিলহজ", days: "১০ দিন" }
-          ],
-          teachers: [
-            { name: "মুফতি সাদিকুর রহমান", gender: "শিক্ষক", designation: "নায়েবে মুহতামিম ও মুফতি", dept: "কিতাব বিভাগ", qualification: "দাওরায়ে হাদিস, ইফতা", phone: "০১৭১১-৫৫৫৫৫৫", photo: "" },
-            { name: "হাফেজ মাওলানা ইউসুফ", gender: "শিক্ষক", designation: "প্রধান হাফেজ", dept: "হিফজ বিভাগ", qualification: "হিফজ ও দাওরায়ে হাদিস", phone: "০১৭১১-৪৪৪৪৪৪", photo: "" },
-            { name: "মাওলানা জুবায়ের আহমদ", gender: "শিক্ষক", designation: "সিনিয়র শিক্ষক", dept: "নূরানী বিভাগ", qualification: "দাওরায়ে হাদিস", phone: "০১৭১১-৩৩৩৩৩৩", photo: "" },
-            { name: "মাওলানা রাশেদুল ইসলাম", gender: "শিক্ষক", designation: "মুহাদ্দিস", dept: "কিতাব বিভাগ", qualification: "দাওরায়ে হাদিস", phone: "০১৭১১-৬৬৬৬৬৬", photo: "" },
-            { name: "মাওলানা হাবিবুর রহমান", gender: "শিক্ষক", designation: "সহকারী শিক্ষক", dept: "ইবতেদায়ী বিভাগ", qualification: "ফাজিল ও দাওরায়ে হাদিস", phone: "০১৭১১-৭৭৭৭৭৭", photo: "" },
-            { name: "হাফেজ কারী ওমর ফারুক", gender: "শিক্ষক", designation: "তাজভীদ ও কিরাত শিক্ষক", dept: "হিফজ বিভাগ", qualification: "হিফজ ও ইলমুল কিরাত", phone: "০১৭১১-৮৮৮৮৮৮", photo: "" }
-          ],
-          committee: [
-            { name: "হাজী মুহাম্মদ ইসমাইল হোসেন", designation: "সভাপতি", phone: "০১৭১১-২২২২২২", photo: "" },
-            { name: "আলহাজ্ব আব্দুস সালাম", designation: "সহ-সভাপতি", phone: "০১৭১১-২২২২২৩", photo: "" },
-            { name: "মাওলানা আব্দুর রহমান", designation: "সাধারণ সম্পাদক ও মুহতামিম", phone: "০১৭১১-১১১১১১", photo: "" },
-            { name: "হাজী নূর মোহাম্মদ", designation: "কোষাধ্যক্ষ", phone: "০১৭১১-২২২২২৪", photo: "" },
-            { name: "অ্যাডভোকেট রফিকুল ইসলাম", designation: "সদস্য • মজলিসে শূরা", phone: "০১৭১১-২২২২২৫", photo: "" }
-          ],
-          students: [
-            { id: "st1", name: "আব্দুল্লাহ আল মামুন", father: "মোঃ কামাল উদ্দিন", className: "মিজান", roll: "১০১", studentId: "২৬০০১" },
-            { id: "st2", name: "তানভীর আহমদ", father: "মোঃ আবুল কালাম", className: "মিজান", roll: "১০২", studentId: "২৬০০২" },
-            { id: "st3", name: "সাঈদ হাসান", father: "মোঃ নজরুল ইসলাম", className: "নাহবেমীর", roll: "১০১", studentId: "২৬০০৩" }
-          ],
-          classSubjects: {
-            "মিজান": ["মিজানুস সরফ", "নাহবেমীর", "কুরআন ও তাজভীদ", "ফিকহ", "বাংলা ও সাহিত্য", "ইংরেজি ও গণিত"]
-          },
-          results: [
-            { examName: "বার্ষিক", year: "২০২৬", name: "আব্দুল্লাহ আল মামুন", father: "মোঃ কামাল উদ্দিন", roll: "১০১", studentId: "২৬০০১", className: "মিজান", subjects: [{ name: "মিজানুস সরফ", mark: 92 }, { name: "নাহবেমীর", mark: 88 }, { name: "কুরআন ও তাজভীদ", mark: 95 }, { name: "ফিকহ", mark: 90 }, { name: "বাংলা ও সাহিত্য", mark: 84 }, { name: "ইংরেজি ও গণিত", mark: 86 }] },
-            { examName: "বার্ষিক", year: "২০২৬", name: "তানভীর আহমদ", father: "মোঃ আবুল কালাম", roll: "১০২", studentId: "২৬০০২", className: "মিজান", subjects: [{ name: "মিজানুস সরফ", mark: 78 }, { name: "নাহবেমীর", mark: 74 }, { name: "কুরআন ও তাজভীদ", mark: 85 }, { name: "ফিকহ", mark: 72 }, { name: "বাংলা ও সাহিত্য", mark: 70 }, { name: "ইংরেজি ও গণিত", mark: 68 }] }
-          ],
-          achievers: [
-            { name: "আব্দুল্লাহ আল মামুন", title: "বেফাক মেধাতালিকা • ৫ম স্থান", year: "২০২৬", photo: "" },
-            { name: "হাফেজ সাদমান সাকিব", title: "হিফজুল কুরআন মুমতাজ", year: "২০২৬", photo: "" }
-          ],
-          faqs: INSTITUTION_META.qawmi.faqPresets.map((f, i) => ({ id: "fq" + i, ...f })),
-          reviews: [
-            { id: "rv1", name: "মোঃ সাইফুল ইসলাম", role: "অভিভাবক", text: "আমার ছেলে এখানে ৩ বছর ধরে আবাসিকে পড়ছে। উস্তাদদের আদর-যত্ন ও পড়াশোনার মান অত্যন্ত প্রশংসনীয়।" },
-            { id: "rv2", name: "হাফেজ মাহমুদুল হাসান", role: "প্রাক্তন শিক্ষার্থী • ব্যাচ ২০২১", text: "এই মাদ্রাসার তরবিয়ত ও দ্বীনি পরিবেশ আমার জীবনের সবচেয়ে বড় পাথেয়।" }
-          ],
-          feedbackConfig: { enabled: true, forwardEmail: "info@jamiausmania.edu", items: [] }
-        });
-        s.specialModules.fund = {
-          enabled: true, title: "অনুদান ও ব্যাংক তথ্য", contactPhone: "০১৭১১-০০০০০০",
-          accounts: [
-            { bankName: "ইসলামী ব্যাংক বাংলাদেশ পিএলসি", fundName: "এতিমখানা ও লিল্লাহ বোর্ডিং", accountTitle: "উসমানিয়া মাদ্রাসা তহবিল", number: "২০৫০-২১৪০-২০০৩৪৫৮১২", branch: "শরীয়তপুর শাখা", phone: "০১৭১১-১১১১১১" },
-            { bankName: "বিকাশ", fundName: "সাধারণ ও উন্নয়ন তহবিল", accountTitle: "অফিস নম্বর", number: "০১৭১১-০০০০০০", branch: "পার্সোনাল", phone: "০১৭১১-০০০০০০" }
-          ]
-        };
-        s.specialModules.qa = {
-          enabled: true, title: "দারুল ইফতা", forwardEmail: "ifta@jamiausmania.edu",
-          items: [{ id: "qa1", asker: "গোপন", category: "নামাজ ও পবিত্রতা", question: "সফর অবস্থায় সুন্নত নামাজের হুকুম কী?", answer: "সফর অবস্থায় ব্যস্ততা না থাকলে সুন্নতে মুয়াক্কাদা আদায় করা উত্তম, তবে তাড়াহুড়ো থাকলে ফরজ ও ফজরের সুন্নত আদায় করলেই চলবে।", answerer: "মুফতি সাদিকুর রহমান", date: "২৭/১১/২০২৬", published: true }]
-        };
-        s.specialModules.boarding = {
-          enabled: true, title: "খাবার তালিকা ও আবাসিক",
-          meals: [
-            { day: "শনি – বুধ", breakfast: "রুটি বা খিচুড়ি ও ডাল", lunch: "ভাত, মাছ বা ডিম ও সবজি", dinner: "ভাত, ডাল ও ভাজি" },
-            { day: "বৃহস্পতি – শুক্র", breakfast: "ভুনা খিচুড়ি", lunch: "ভাত ও গোশত", dinner: "ভাত, ডাল ও সবজি" }
-          ],
-          fees: [{ title: "সাধারণ বোর্ডিং খোরাকি", amount: "মাসিক ২,৫০০ টাকা" }],
-          schedule: "প্রতি মাসের শেষ শুক্রবার অভিভাবক সাক্ষাতের দিন নির্ধারিত।",
-          rules: ["পাঁচ ওয়াক্ত নামাজ জামাতের সাথে আদায় বাধ্যতামূলক।", "আবাসিক শিক্ষার্থীদের মোবাইল ব্যবহার সম্পূর্ণ নিষিদ্ধ।"]
-        };
-        s.specialModules.countdown = {
-          enabled: true, soundEnabled: false,
-          events: [
-            { id: "ev1", category: "বার্ষিক মাহফিল", eventName: "২৮তম বার্ষিক ওয়াজ মাহফিল ও দস্তারবন্দী", targetDate: futureDate(18), venue: "মাদ্রাসা ময়দান, আংগারিয়া" },
-            { id: "ev2", category: "বার্ষিক পরীক্ষা", eventName: "বার্ষিক পরীক্ষার প্রথম দিন", targetDate: futureDate(32), venue: "একাডেমিক ভবন" }
-          ]
-        };
-        return normalizeState(s);
-      }
-
-      if (kind === "alia") {
-        const s = createEmptyState("alia");
-        Object.assign(s, {
-          isConfigured: true, adminEmail: "demo@alia.campus", adminPassword: "demo",
-          brandColor: "#0D9488", heroLayout: "center",
-          name: "আল-আমিন সিনিয়র আলিম মাদ্রাসা", nameEn: "Al-Amin Senior Alim Madrasah", nameAr: "مدرسة الأمين العالية",
-          board: "বাংলাদেশ মাদ্রাসা শিক্ষা বোর্ড", codeValue: "১১২৪৫৬", estYear: "১৯৮৫", studentCountManual: "৬৮০+",
-          studentMode: "ছাত্র ও ছাত্রী — পৃথক শাখা", phone: "০১৭২২-০০০০০০", whatsapp: "০১৭২২-০০০০০০",
-          address: "কেন্দ্রীয় জামে মসজিদ রোড, শরীয়তপুর", officeHours: "রবিবার – বৃহস্পতিবার • সকাল ৯:০০টা – বিকেল ৪:০০টা",
-          heroTitle: "আল-আমিন সিনিয়র আলিম মাদ্রাসা", heroTitleEn: "Al-Amin Senior Alim Madrasah", heroTitleAr: "مدرسة الأمين العالية",
-          heroDesc: "আধুনিক বিজ্ঞান, আইসিটি ও ইসলামি শিক্ষার অনন্য সমন্বয়ে আলোকিত মানুষ গড়ার আদর্শ বিদ্যাপীঠ।",
-          socials: { facebook: "https://facebook.com", youtube: "https://youtube.com", whatsapp: "https://wa.me/8801722000000", instagram: "", website: "", email: "office@alaminmadrasah.edu" },
-          head: { title: "অধ্যক্ষ", name: "মাওলানা ড. নূরুল ইসলাম", phone: "০১৭২২-১১১১১১", photo: "", message: "নৈতিকতা ও প্রযুক্তিজ্ঞানের সমন্বয় ঘটিয়ে শিক্ষার্থীদের যুগোপযোগী করে তোলাই আমাদের মূল লক্ষ্য।" },
-          features: INSTITUTION_META.alia.featurePresets,
-          departments: [
-            { name: "ইবতেদায়ী ও দাখিল বিভাগ", headName: "মাওলানা শহীদুল ইসলাম", headPhone: "০১৭২২-৩৩৩৩৩৩", classes: "১ম – ১০ম শ্রেণি", desc: "মাল্টিমিডিয়া ক্লাসরুম ও নিয়মিত সাপ্তাহিক টিউটোরিয়াল।" },
-            { name: "আলিম বিভাগ", headName: "অধ্যাপক মাহমুদুর রহমান", headPhone: "০১৭২২-৪৪৪৪৪৪", classes: "আলিম ১ম ও ২য় বর্ষ", desc: "আরবি সাহিত্য, বিজ্ঞান ও আইসিটিতে বিশেষ ল্যাব সুবিধা।" }
-          ],
-          admissionInfo: {
-            enabled: true,
-            schedule: "ডিসেম্বর থেকে জানুয়ারি মাস পর্যন্ত অফিস চলাকালীন সময়ে ভর্তি তথ্য ও ফরম সংগ্রহ করা যাবে।",
-            eligibleClasses: "ইবতেদায়ী ১ম শ্রেণি থেকে দাখিল নবম শ্রেণি এবং আলিম ১ম বর্ষ।",
-            documents: "অনলাইন জন্ম নিবন্ধন সনদ, ২ কপি ছবি, পূর্ববর্তী শ্রেণির নম্বরপত্র ও ছাড়পত্র।",
-            feesAndRules: "ছাত্র ও ছাত্রীদের জন্য পৃথক শাখা ও নিরাপদ ক্যাম্পাস ব্যবস্থা রয়েছে।",
-            contactName: "মাওলানা শহীদুল ইসলাম",
-            contactPhone: "০১৭২২-৩৩৩৩৩৩"
-          },
-          literature: [
-            { id: "alit1", title: "আধুনিক যুগে নৈতিক শিক্ষার প্রয়োজনীয়তা", category: "প্রবন্ধ", author: "মাওলানা ড. নূরুল ইসলাম", authorRole: "অধ্যক্ষ", date: "২৫/১১/২০২৬", body: "প্রযুক্তির দ্রুত অগ্রগতির এই যুগে মেধার পাশাপাশি নৈতিকতা ও চরিত্র গঠন অপরিহার্য। ইসলামি মূল্যবোধ ও আধুনিক বিজ্ঞানের সমন্বয় একজন শিক্ষার্থীকে আদর্শ নাগরিক হিসেবে গড়ে তোলে।" }
-          ],
-          notices: [
-            { id: "an1", title: "দাখিল ও আলিম নির্বাচনী পরীক্ষার রুটিন প্রকাশিত", category: "পরীক্ষা", date: "২৮/১১/২০২৬", body: "আগামী মাসের ১০ তারিখ থেকে দাখিল ও আলিম নির্বাচনী পরীক্ষা অনুষ্ঠিত হবে।", pinned: true }
-          ],
-          examRoutine: [{ examName: "নির্বাচনী", className: "দাখিল ১০ম", subject: "কুরআন মাজীদ", date: "১০/১২/২০২৬", time: "সকাল ১০:০০টা" }],
-          students: [{ id: "ast1", name: "তাসনিম তাবাসসুম", father: "মোঃ রফিকুল ইসলাম", className: "দাখিল ১০ম", roll: "১০১", studentId: "২৬১০১" }],
-          results: [{ examName: "বার্ষিক", year: "২০২৬", name: "তাসনিম তাবাসসুম", father: "মোঃ রফিকুল ইসলাম", roll: "১০১", studentId: "২৬১০১", className: "দাখিল ১০ম", subjects: [{ name: "কুরআন মাজীদ", mark: 88 }, { name: "আরবি ১ম পত্র", mark: 84 }, { name: "গণিত", mark: 91 }, { name: "আইসিটি", mark: 86 }] }],
-          faqs: INSTITUTION_META.alia.faqPresets.map((f, i) => ({ id: "afq" + i, ...f })),
-          feedbackConfig: { enabled: true, forwardEmail: "office@alaminmadrasah.edu", items: [] }
-        });
-        s.specialModules.countdown = { enabled: true, soundEnabled: false, events: [{ id: "aev1", category: "নির্বাচনী পরীক্ষা", eventName: "দাখিল ও আলিম নির্বাচনী পরীক্ষা শুরু", targetDate: futureDate(12), venue: "একাডেমিক ভবন" }] };
-        return normalizeState(s);
-      }
-
-      // General School & College Sample
-      const s = createEmptyState("school");
-      Object.assign(s, {
-        isConfigured: true, adminEmail: "demo@school.campus", adminPassword: "demo",
-        brandColor: "#2563EB", heroLayout: "split",
-        name: "আংগারিয়া মডেল হাই স্কুল", nameEn: "Angaria Model High School", nameAr: "",
-        board: "মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, ঢাকা", codeValue: "১১৩৬৪২", mpoCode: "২৬০৪১২১৩০১", estYear: "১৯৬৮", studentCountManual: "৯৫০+",
-        studentMode: "ছাত্র ও ছাত্রী", phone: "০১৭৩৩-০০০০০০", whatsapp: "০১৭৩৩-০০০০০০",
-        address: "আংগারিয়া, শরীয়তপুর সদর, শরীয়তপুর", officeHours: "রবিবার – বৃহস্পতিবার • সকাল ১০:০০টা – বিকেল ৪:০০টা",
-        heroTitle: "আংগারিয়া মডেল হাই স্কুল", heroTitleEn: "Angaria Model High School",
-        heroDesc: "১৯৬৮ সাল থেকে মানসম্মত শিক্ষা, বিজ্ঞানমনস্কতা ও সুশৃঙ্খল পরিবেশের মাধ্যমে আগামী দিনের নেতৃত্ব গড়তে প্রতিশ্রুতিবদ্ধ।",
-        heroDescEn: "Committed since 1968 to nurturing future leaders through quality education, scientific curiosity, and a disciplined environment.",
-        history: "শরীয়তপুরের অন্যতম প্রাচীন ও ঐতিহ্যবাহী বিদ্যাপীঠ আংগারিয়া মডেল হাই স্কুল। প্রতি বছর এসএসসি পরীক্ষায় অসংখ্য জিপিএ ৫ ও বৃত্তি অর্জনের মাধ্যমে প্রতিষ্ঠানটি জেলার অন্যতম সেরা বিদ্যালয় হিসেবে সুনাম অর্জন করেছে।",
-        mapQuery: "Angaria High School, Shariatpur",
-        socials: { facebook: "https://facebook.com", youtube: "https://youtube.com", whatsapp: "https://wa.me/8801733000000", instagram: "https://instagram.com", website: "", email: "info@angariahighschool.edu" },
-        head: { title: "প্রধান শিক্ষক", name: "মোঃ আনোয়ার হোসেন", phone: "০১৭৩৩-১১১১১১", photo: "", message: "শিক্ষার্থীদের সৃজনশীল মেধা বিকাশ ও প্রযুক্তিনির্ভর আধুনিক শিক্ষার মাধ্যমে দেশসেরা নাগরিক হিসেবে গড়ে তোলাই আমাদের অঙ্গীকার।" },
-        chair: { title: "সভাপতি", name: "অ্যাডভোকেট কামরুল হাসান", phone: "০১৭৩৩-২২২২২২", photo: "", message: "অভিভাবক ও শিক্ষকদের সম্মিলিত প্রচেষ্টায় বিদ্যালয়ের শিক্ষার মান আরও উন্নত হচ্ছে।" },
-        features: INSTITUTION_META.school.featurePresets,
-        departments: [
-          { name: "বিজ্ঞান বিভাগ", headName: "মোঃ সাইদুর রহমান", headPhone: "০১৭৩৩-৩৩৩৩৩৩", classes: "নবম ও দশম শ্রেণি", desc: "আধুনিক পদার্থ, রসায়ন ও জীববিজ্ঞান ল্যাব এবং নিয়মিত প্র্যাকটিক্যাল ক্লাস।" },
-          { name: "ব্যবসায় শিক্ষা বিভাগ", headName: "সাবিনা ইয়াসমিন", headPhone: "০১৭৩৩-৪৪৪৪৪৪", classes: "নবম ও দশম শ্রেণি", desc: "হিসাববিজ্ঞান ও ফিন্যান্সে হাতে-কলমে দক্ষতা অর্জন।" },
-          { name: "মানবিক বিভাগ", headName: "মোঃ জহিরুল ইসলাম", headPhone: "০১৭৩৩-৫৫৫৫৫৫", classes: "নবম ও দশম শ্রেণি", desc: "ইতিহাস, ভূগোল, পৌরনীতি ও বিতর্ক চর্চার সমৃদ্ধ আয়োজন।" }
-        ],
-        admissionInfo: {
-          enabled: true,
-          schedule: "প্রতি বছর ১ ডিসেম্বর থেকে ২০ ডিসেম্বর পর্যন্ত অফিস চলাকালীন সময়ে ভর্তি তথ্য ও নির্দেশিকা পাওয়া যায়।",
-          eligibleClasses: "ষষ্ঠ শ্রেণি থেকে নবম শ্রেণি • বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা শাখা।",
-          documents: "১. অনলাইন জন্ম নিবন্ধন সনদের ফটোকপি\n২. পাসপোর্ট সাইজের ২ কপি রঙিন ছবি\n৩. পূর্ববর্তী বিদ্যালয়ের ছাড়পত্র ও বার্ষিক পরীক্ষার নম্বরপত্র\n৪. পিতা-মাতার জাতীয় পরিচয়পত্রের ফটোকপি",
-          feesAndRules: "সরকার নির্ধারিত টিউশন ফি প্রযোজ্য। নির্ধারিত স্কুল ইউনিফর্ম পরিধান ও নিয়মিত উপস্থিতি বাধ্যতামূলক।",
-          contactName: "মোঃ সাইদুর রহমান",
-          contactPhone: "০১৭৩৩-৩৩৩৩৩৩"
-        },
-        literature: [
-          { id: "glit1", title: "বিজ্ঞানমনস্ক প্রজন্ম ও আগামীর বাংলাদেশ", category: "প্রবন্ধ", author: "মোঃ সাইদুর রহমান", authorRole: "সিনিয়র শিক্ষক • গণিত", date: "২৭/১১/২০২৬", body: "চতুর্থ শিল্পবিপ্লবের এই যুগে শিক্ষার্থীদের মুখস্থবিদ্যার পরিবর্তে বিজ্ঞানমনস্ক, বিশ্লেষণধর্মী ও সৃজনশীল হিসেবে গড়ে তোলা জরুরি।\n\nবিদ্যালয়ের বিজ্ঞান ক্লাব ও বিতর্ক মঞ্চ শিক্ষার্থীদের সুপ্ত প্রতিভা বিকাশে গুরুত্বপূর্ণ ভূমিকা রাখছে।" },
-          { id: "glit2", title: "বিজয়ের মাসে আমাদের অঙ্গীকার", category: "দেয়ালিকা", author: "রাফিউল ইসলাম", authorRole: "১০ম শ্রেণি • বিজ্ঞান", date: "২৩/১১/২০২৬", body: "মহান মুক্তিযুদ্ধের চেতনায় উদ্বুদ্ধ হয়ে দেশপ্রেম, সততা ও কঠোর পরিশ্রমের মাধ্যমে আমরা আমাদের প্রিয় মাতৃভূমিকে সমৃদ্ধির শিখরে নিয়ে যাব।" }
-        ],
-        boardStats: [
-          { year: "২০২৬", exam: "এসএসসি", passRate: "৯৮.৫%", gpa5: "৪২ জন" },
-          { year: "২০২৫", exam: "এসএসসি", passRate: "৯৭.৮%", gpa5: "৩৮ জন" }
-        ],
-        notices: [
-          { id: "gn1", title: "বার্ষিক ক্রীড়া ও বিজ্ঞান মেলা ২০২৬-এর সময়সূচি প্রকাশিত", category: "অনুষ্ঠান", date: "২৯/১১/২০২৬", body: "সকল শিক্ষার্থীকে নিজ নিজ শ্রেণি শিক্ষকের কাছে প্রজেক্ট জমা দেওয়ার জন্য বলা হলো।", pinned: true },
-          { id: "gn2", title: "বার্ষিক পরীক্ষার ফলাফল পোর্টালে প্রকাশিত হয়েছে", category: "পরীক্ষা", date: "২৬/১১/২০২৬", body: "দশম শ্রেণির রোল ১০১ বা ১০২ লিখে সাধারণ রেজাল্ট দেখা যাবে।", pinned: true }
-        ],
-        routine: [
-          { day: "রবিবার", className: "১০ম শ্রেণি", shift: "দিবা", section: "ক", time: "১০:০০ – ১০:৪৫", subject: "উচ্চতর গণিত", teacher: "মোঃ সাইদুর রহমান" },
-          { day: "রবিবার", className: "১০ম শ্রেণি", shift: "দিবা", section: "ক", time: "১০:৪৫ – ১১:৩০", subject: "ইংরেজি ১ম পত্র", teacher: "সাবিনা ইয়াসমিন" },
-          { day: "সোমবার", className: "১০ম শ্রেণি", shift: "দিবা", section: "ক", time: "১০:০০ – ১০:৪৫", subject: "পদার্থবিজ্ঞান", teacher: "মোঃ সাইদুর রহমান" }
-        ],
-        examRoutine: [
-          { examName: "বার্ষিক", className: "১০ম শ্রেণি", subject: "গণিত", date: "১২/১২/২০২৬", time: "সকাল ১০:০০টা" },
-          { examName: "বার্ষিক", className: "১০ম শ্রেণি", subject: "ইংরেজি ১ম পত্র", date: "১৪/১২/২০২৬", time: "সকাল ১০:০০টা" }
-        ],
-        holidays: [
-          { title: "মহান বিজয় দিবস", date: "১৬ ডিসেম্বর", days: "১ দিন" },
-          { title: "শীতকালীন অবকাশ", date: "২০ ডিসেম্বর – ৩১ ডিসেম্বর", days: "১২ দিন" }
-        ],
-        teachers: [
-          { name: "মোঃ সাইদুর রহমান", gender: "শিক্ষক", designation: "সিনিয়র শিক্ষক • গণিত", dept: "বিজ্ঞান বিভাগ", qualification: "এম.এসসি, বি.এড", phone: "০১৭৩৩-৩৩৩৩৩৩", photo: "" },
-          { name: "সাবিনা ইয়াসমিন", gender: "শিক্ষিকা", designation: "সহকারী শিক্ষক • ইংরেজি", dept: "ব্যবসায় শিক্ষা", qualification: "এম.এ ইংরেজি", phone: "০১৭৩৩-৪৪৪৪৪৪", photo: "" },
-          { name: "মোঃ জহিরুল ইসলাম", gender: "শিক্ষক", designation: "সিনিয়র শিক্ষক • ইতিহাস", dept: "মানবিক বিভাগ", qualification: "এম.এ, বি.এড", phone: "০১৭৩৩-৫৫৫৫৫৫", photo: "" },
-          { name: "নাজমুল হক", gender: "শিক্ষক", designation: "সহকারী শিক্ষক • আইসিটি", dept: "বিজ্ঞান বিভাগ", qualification: "বি.এসসি কম্পিউটার", phone: "০১৭৩৩-৬৬৬৬৬৬", photo: "" },
-          { name: "ফারজানা আক্তার", gender: "শিক্ষিকা", designation: "সহকারী শিক্ষক • বাংলা", dept: "মানবিক বিভাগ", qualification: "এম.এ বাংলা", phone: "০১৭৩৩-৭৭৭৭৭৭", photo: "" }
-        ],
-        committee: [
-          { name: "অ্যাডভোকেট কামরুল হাসান", designation: "সভাপতি", phone: "০১৭৩৩-২২২২২২", photo: "" },
-          { name: "মোঃ আনোয়ার হোসেন", designation: "সদস্য সচিব ও প্রধান শিক্ষক", phone: "০১৭৩৩-১১১১১১", photo: "" },
-          { name: "হাজী দেলোয়ার হোসেন", designation: "অভিভাবক সদস্য", phone: "০১৭৩৩-৮৮৮৮৮৮", photo: "" },
-          { name: "ডা. শাহীন আলম", designation: "শিক্ষানুরাগী সদস্য", phone: "০১৭৩৩-৯৯৯৯৯৯", photo: "" }
-        ],
-        students: [
-          { id: "gs1", name: "রাফিউল ইসলাম", father: "মোঃ নাসির উদ্দিন", className: "১০ম শ্রেণি", roll: "১০১", studentId: "২৬২০১", shift: "দিবা", section: "ক", group: "বিজ্ঞান" },
-          { id: "gs2", name: "নুসরাত জাহান", father: "মোঃ শফিকুল ইসলাম", className: "১০ম শ্রেণি", roll: "১০২", studentId: "২৬২০২", shift: "দিবা", section: "ক", group: "বিজ্ঞান" }
-        ],
-        classSubjects: {
-          "১০ম শ্রেণি": ["বাংলা", "ইংরেজি", "গণিত", "পদার্থবিজ্ঞান", "রসায়ন", "তথ্য ও যোগাযোগ প্রযুক্তি"]
-        },
-        results: [
-          { examName: "বার্ষিক", year: "২০২৬", name: "রাফিউল ইসলাম", father: "মোঃ নাসির উদ্দিন", roll: "১০১", studentId: "২৬২০১", className: "১০ম শ্রেণি", subjects: [{ name: "বাংলা", mark: 84 }, { name: "ইংরেজি", mark: 88 }, { name: "গণিত", mark: 96 }, { name: "পদার্থবিজ্ঞান", mark: 91 }, { name: "রসায়ন", mark: 89 }, { name: "তথ্য ও যোগাযোগ প্রযুক্তি", mark: 94 }] },
-          { examName: "বার্ষিক", year: "২০২৬", name: "নুসরাত জাহান", father: "মোঃ শফিকুল ইসলাম", roll: "১০২", studentId: "২৬২০২", className: "১০ম শ্রেণি", subjects: [{ name: "বাংলা", mark: 78 }, { name: "ইংরেজি", mark: 82 }, { name: "গণিত", mark: 85 }, { name: "পদার্থবিজ্ঞান", mark: 76 }, { name: "রসায়ন", mark: 80 }, { name: "তথ্য ও যোগাযোগ প্রযুক্তি", mark: 88 }] }
-        ],
-        achievers: [
-          { name: "রাফিউল ইসলাম", title: "বিজ্ঞান মেলা জেলা চ্যাম্পিয়ন", year: "২০২৬", photo: "" },
-          { name: "তাহমিদ হাসান", title: "এসএসসি গোল্ডেন জিপিএ ৫", year: "২০২৫", photo: "" }
-        ],
-        faqs: INSTITUTION_META.school.faqPresets.map((f, i) => ({ id: "gfq" + i, ...f })),
-        reviews: [{ id: "grv1", name: "ডা. ফরিদ আহমেদ", role: "প্রাক্তন শিক্ষার্থী • এসএসসি ২০১০", text: "আংগারিয়া মডেল হাই স্কুলের শিক্ষকদের আন্তরিকতা আমাকে আজকের অবস্থানে পৌঁছাতে সাহায্য করেছে।" }],
-        feedbackConfig: { enabled: true, forwardEmail: "info@angariahighschool.edu", items: [] }
-      });
-      s.specialModules.countdown = {
-        enabled: true, soundEnabled: false,
-        events: [{ id: "gev1", category: "বিজ্ঞান মেলা", eventName: "বার্ষিক বিজ্ঞান মেলা ও পুরস্কার বিতরণী", targetDate: futureDate(15), venue: "স্কুল অডিটোরিয়াম ও মাঠ" }]
-      };
-      return normalizeState(s);
-    }
+    function buildSampleState() { return createEmptyState("qawmi"); }
 
     function loadState() {
       isSamplePreview = false;
@@ -4562,6 +4176,7 @@
     function getInitials(name) { return String(name || "শ").trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join(""); }
 
     function showToast(msg, duration = 2600) {
+      if (isStandaloneAppMode() && !sessionRole) return;
       const box = document.getElementById("toast-box"); if (!box) return;
       box.textContent = msg;
       box.classList.remove("opacity-0", "translate-y-2");
@@ -4726,29 +4341,29 @@
       const type = state?.type || "school";
       if (currentLang === "en") return type === "qawmi" ? "Ilhaq No" : (type === "university" ? "UGC Code" : "EIIN");
       if (currentLang === "ar") return type === "qawmi" ? "رقم الإلحاق" : "الرقم التعريفي";
-      return (INSTITUTION_META[type] || INSTITUTION_META.school).codeLabel;
+      return (INSTITUTION_META[type] || INSTITUTION_META.qawmi).codeLabel;
     }
     function localizeClassLabel() {
       const type = state?.type || "school";
       if (currentLang === "en") return type === "qawmi" ? "Jamat / Class" : (type === "university" ? "Semester" : "Class");
       if (currentLang === "ar") return "الصف / المرحلة";
-      return (INSTITUTION_META[type] || INSTITUTION_META.school).classLabel;
+      return (INSTITUTION_META[type] || INSTITUTION_META.qawmi).classLabel;
     }
     function localizeStudentIdLabel() {
       const type = state?.type || "school";
       if (currentLang === "en") return type === "qawmi" ? "Dakhila No" : "Student ID";
       if (currentLang === "ar") return "رقم القيد";
-      return (INSTITUTION_META[type] || INSTITUTION_META.school).studentIdLabel;
+      return (INSTITUTION_META[type] || INSTITUTION_META.qawmi).studentIdLabel;
     }
     function getSectionTitle(key) {
       if (currentLang === "bn" && state.sectionTitles && state.sectionTitles[key] && state.sectionTitles[key].trim()) {
         return state.sectionTitles[key].trim();
       }
       if (key === "literature" && currentLang === "bn" && !(state.sectionTitles?.literature)) {
-        return (INSTITUTION_META[state.type] || INSTITUTION_META.school).litDefaultTitle;
+        return (INSTITUTION_META[state.type] || INSTITUTION_META.qawmi).litDefaultTitle;
       }
       if (key === "committee" && currentLang === "bn") {
-        return (INSTITUTION_META[state.type] || INSTITUTION_META.school).committeeTitle;
+        return (INSTITUTION_META[state.type] || INSTITUTION_META.qawmi).committeeTitle;
       }
       const i18nKey = SECTION_META[key]?.key;
       return i18nKey ? t(i18nKey) : (SECTION_META[key]?.label || "");
@@ -4902,7 +4517,7 @@
         const meta = document.getElementById("uz-theme-color") || document.querySelector('meta[name="theme-color"]');
         if (!meta) return;
         const isDark = document.documentElement.classList.contains("dark");
-        meta.setAttribute("content", isDark ? "#141418" : "#F3F4F6");
+        meta.setAttribute("content", isDark ? "#141418" : "#EEF0F3");
       } catch (e) {}
     }
     syncThemeColorMeta();
@@ -5804,8 +5419,7 @@
     }
 
     function _syncPwaTopBarState() {
-      const instDisp = getDisplayInstName();
-      const shortDisp = (currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : instDisp;
+      const appDisp = (state.appName && state.appName.trim()) ? state.appName.trim() : ((currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : getDisplayInstName());
       const isSub = _activePwaTab !== "home";
 
       const backBtn = document.getElementById("pwa-top-back-btn");
@@ -5817,7 +5431,7 @@
         backBtn.classList.toggle("flex", isSub);
       }
       if (topTitle) {
-        topTitle.textContent = shortDisp;
+        topTitle.textContent = appDisp;
         topTitle.className = isSub
           ? "text-[13.5px] font-semibold tracking-tight truncate text-start min-w-0 cursor-pointer opacity-85"
           : "text-[16px] font-bold tracking-tight truncate text-start min-w-0 cursor-pointer";
@@ -5825,8 +5439,8 @@
       if (profileBtn) {
         const avatar = _guardianProfile.photoURL || fbUser?.photoURL || "";
         profileBtn.innerHTML = avatar
-          ? `<img src="${_escAttr(avatar)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`
-          : `<img src="./logo-192.png" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`;
+          ? `<img src="${_escAttr(avatar)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-lg object-cover" />`
+          : `<img src="./logo-192.png" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-lg object-contain" />`;
       }
     }
 
@@ -6192,6 +5806,7 @@
     }
 
     function selectPwaNavTab(tabId) {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       _activePwaTab = tabId;
       document.querySelectorAll("#pwa-bottom-pill-track .uz-pwa-tab").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-pwa-tab") === tabId);
@@ -6199,8 +5814,20 @@
       closeSubpageOverlay();
       closeUniversalModal();
       _syncPwaScreenView();
+      const scr = document.getElementById("pwa-tab-screen");
+      if (scr && !scr.classList.contains("hidden")) {
+        scr.classList.remove("uz-pwa-screen-anim");
+        void scr.offsetWidth;
+        scr.classList.add("uz-pwa-screen-anim");
+      }
       window.scrollTo({ top: 0, behavior: "instant" });
     }
+    document.addEventListener("contextmenu", function (e) {
+      if (document.documentElement.classList.contains("uz-pwa-mode")) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+      }
+    });
 
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPwaPrompt = e; const btn = document.getElementById("pwa-install-btn"); if (btn) { btn.classList.remove("hidden"); btn.classList.add("flex"); } });
     async function triggerPwaInstall() {
@@ -6902,7 +6529,7 @@
 
     function selectOnboardingType(type) {
       onboardingType = type;
-      const meta = INSTITUTION_META[type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[type] || INSTITUTION_META.qawmi;
       document.getElementById("ob-chosen-type-label").textContent = "নির্বাচিত ধরন • " + meta.label;
       document.getElementById("ob-code-label").textContent = meta.codeLabel;
       document.getElementById("ob-multilang-name-mount").innerHTML = renderMultilangField({
@@ -6930,7 +6557,7 @@
     async function completeOnboarding(e) {
       e.preventDefault();
       if (!onboardingType) { backToObStep2(); return; }
-      const meta = INSTITUTION_META[onboardingType] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[onboardingType] || INSTITUTION_META.qawmi;
       const boardSel = document.getElementById("ob-board-select").value;
       const board = boardSel === "__custom__" ? document.getElementById("ob-board-custom").value.trim() : boardSel;
       const names = getMultilangValues("ob-name-ml");
@@ -9332,7 +8959,7 @@
       clearInterval(galleryAutoTimer);
       if (_galleryObserver) { _galleryObserver.disconnect(); _galleryObserver = null; }
       const sec = document.getElementById("gallery");
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const hasPhotos = state.gallery.length > 0, hasVideos = (state.videos || []).length > 0;
       const show = state.visibility.gallery !== false && (hasPhotos || hasVideos);
       sec.classList.toggle("hidden", !show);
@@ -9706,7 +9333,7 @@
     }
 
     function renderFooter() {
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const instDisp = getDisplayInstName();
       document.getElementById("ftr-inst-name").textContent = instDisp;
       document.getElementById("ftr-board").textContent = localizeBoardName(state.board);
@@ -10995,7 +10622,7 @@
     }
 
     function changeAdminInstitutionType(newType) {
-      const meta = INSTITUTION_META[newType] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[newType] || INSTITUTION_META.qawmi;
       state.type = newType;
       if (!meta.boards.includes(state.board)) state.board = meta.boards[0];
       state.head.title = meta.headTitle;
@@ -11030,7 +10657,7 @@
     function renderAdminBody() {
       const body = document.getElementById("admin-tab-body"); if (!body) return;
       renderAdminSubscriptionBanner();
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const isMad = isMadrasahType(state.type), clsLbl = meta.classLabel, idLbl = meta.studentIdLabel;
       const classDatalist = `<datalist id="admin-class-datalist">${(state.classList || []).map((c) => `<option value="${c}"></option>`).join("")}</datalist>`;
       const classOptionsHtml = (selectedVal = "", placeholder = clsLbl) => {
@@ -11198,6 +10825,10 @@
                   <div>
                     <label class="block text-zinc-500 mb-1">ফোনের জন্য সংক্ষিপ্ত নাম${langHint}</label>
                     <input dir="${editDir}" value="${String(getAdminFieldVal('shortName', state.shortName)).replace(/"/g, '&quot;')}" oninput="setAdminFieldVal('shortName', this.value, (v)=>{ state.shortName=v; })" placeholder="যেমন: উসমানিয়া মাদ্রাসা" class="edu-input w-full px-3.5 py-2.5 rounded-xl" />
+                  </div>
+                  <div>
+                    <label class="block text-zinc-500 mb-1">অ্যাপের নাম</label>
+                    <input value="${String(state.appName || 'Al-Usmania').replace(/"/g, '&quot;')}" oninput="state.appName=this.value; saveState(); renderPwaAppChrome();" placeholder="Al-Usmania" class="edu-input w-full px-3.5 py-2.5 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-zinc-500 mb-1">মোট শিক্ষার্থী সংখ্যা</label>
@@ -13349,7 +12980,7 @@
       _activeEditPopup = { kind, idx };
       _popupPhotos = {};
       _popupNoticeAttachment = null;
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const isMad = isMadrasahType(state.type);
       const clsLbl = meta.classLabel, idLbl = meta.studentIdLabel;
       const editDir = (adminEditLang === "ar" || adminEditLang === "ur") ? "rtl" : "ltr";
@@ -13999,7 +13630,7 @@
     }
 
     function applyPresetFeatures() {
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       state.features = (meta.featurePresets || []).map((f) => ({ ...f }));
       logActivity("স্ট্যান্ডার্ড বৈশিষ্ট্য যুক্ত"); saveState(); renderAll(); renderAdminBody(); showToast("স্ট্যান্ডার্ড বৈশিষ্ট্য বসে গেছে");
     }
@@ -14025,7 +13656,7 @@
     }
 
     function applyPresetFaqs() {
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       state.faqs = (meta.faqPresets || []).map((f, i) => ({ id: "fq" + Date.now() + i, ...f }));
       saveState(); renderAll(); renderAdminBody(); showToast("স্ট্যান্ডার্ড প্রশ্নোত্তর যুক্ত হয়েছে");
     }
@@ -14439,7 +14070,7 @@
 
     function openAdminStudentProfile(idx) {
       const st = (state.students || [])[idx]; if (!st) return;
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const stResults = (state.results || []).filter((r) =>
         (st.studentId && r.studentId && normalizeDigits(r.studentId) === normalizeDigits(st.studentId))
         || (r.className === st.className && normalizeDigits(r.roll) === normalizeDigits(st.roll))
@@ -15705,7 +15336,7 @@
     function downloadStudentTemplateSheet() {
       const isMad = isMadrasahType(state.type);
       const cls0 = (state.classList || [isMad ? "মিজান" : "১০ম শ্রেণি"])[0] || (isMad ? "মিজান" : "১০ম শ্রেণি");
-      const idCol = (INSTITUTION_META[state.type] || INSTITUTION_META.school).studentIdLabel;
+      const idCol = (INSTITUTION_META[state.type] || INSTITUTION_META.qawmi).studentIdLabel;
       const headers = [
         "শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "বর্তমান ঠিকানা",
         "শিক্ষার্থীর মোবাইল", "অভিভাবকের নাম", "সম্পর্ক", "অভিভাবকের পেশা", "জন্ম তারিখ", "জন্ম নিবন্ধন", "আবাসিক ধরন", "স্থায়ী ঠিকানা"
@@ -17142,23 +16773,6 @@
       }
     });
   </script>
-<script>
-    (function () {
-      try {
-        var isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || new URLSearchParams(window.location.search).get("app") === "1";
-        var sp = document.getElementById("uz-pwa-splash");
-        if (isApp && sp) {
-          sp.classList.remove("hidden");
-          setTimeout(function () {
-            sp.style.opacity = "0";
-            setTimeout(function () {
-              sp.remove();
-              if (typeof syncThemeColorMeta === "function") syncThemeColorMeta();
-            }, 320);
-          }, 520);
-        }
-      } catch (e) {}
-    })();
-</script>
+
 </body>
 </html>
