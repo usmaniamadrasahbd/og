@@ -40,7 +40,7 @@
       "alternateName": ["উসমানিয়া মাদ্রাসা", "Usmania Qawmia Arabia Madrasah"],
       "url": "https://usmaniamadrasahbd.github.io/og/",
       "description": "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসার অফিসিয়াল ডিজিটাল পোর্টাল — নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও বিভাগসমূহ।",
-      "logo": "https://usmaniamadrasahbd.github.io/og/logo-512.png",
+      "logo": "https://usmaniamadrasahbd.github.io/og/logo.png",
       "image": "https://usmaniamadrasahbd.github.io/og/og-preview.png"
     }
   </script>
@@ -49,8 +49,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <link id="uz-favicon" rel="icon" type="image/png" href="./favicon.png" />
-  <link id="uz-apple-icon" rel="apple-touch-icon" href="./logo-512.png" />
+  <link id="uz-favicon" rel="icon" type="image/png" href="./logo.png" />
+  <link id="uz-apple-icon" rel="apple-touch-icon" href="./logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -763,23 +763,22 @@
     html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.75rem !important; }
     html.uz-pwa-mode #floating-contact-bar { bottom: 5.6rem !important; }
 
-    /* Curved Top Sheet Scroll Effect (Messages / Native App Style) */
-    html.uz-pwa-mode body {
-      background-color: #EEF0F3;
+    /* Curved Top Sheet Scroll Effect (Permanent Concave Downward Corners on Top Bar) */
+    html.uz-pwa-mode {
+      --pwa-bar-bg: #EEF0F3;
     }
-    html.dark.uz-pwa-mode body {
-      background-color: #141418;
+    html.dark.uz-pwa-mode {
+      --pwa-bar-bg: #141418;
+    }
+    html.uz-pwa-mode body {
+      background-color: var(--pwa-bar-bg);
     }
     html.uz-pwa-mode #portal-main {
       background-color: var(--bg-canvas);
-      border-top-left-radius: 1.75rem;
-      border-top-right-radius: 1.75rem;
-      padding-top: 1.1rem !important;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding-top: 1.15rem !important;
       min-height: calc(100dvh - 56px);
-      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.05);
-    }
-    html.dark.uz-pwa-mode #portal-main {
-      box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.45);
     }
 
     /* True Separate Full-Screen View on Non-Home Tabs */
@@ -807,16 +806,31 @@
       transform: scale(0.985);
     }
 
-    /* Static Material 3 Elevated Top Bar (Blends seamlessly into Curved Sheet) */
+    /* Static Material 3 Top Bar with Permanent Downward Curved Corners While Scrolling */
     .uz-pwa-top-bar {
       height: 56px;
-      background-color: #EEF0F3;
+      background-color: var(--pwa-bar-bg, #EEF0F3);
       border-bottom: none;
       border-radius: 0 !important;
+      overflow: visible;
     }
-    html.dark .uz-pwa-top-bar {
-      background-color: #141418;
-      border-bottom: none;
+    .uz-pwa-top-bar::before,
+    .uz-pwa-top-bar::after {
+      content: "";
+      position: absolute;
+      top: 55.5px;
+      width: 26px;
+      height: 26.5px;
+      pointer-events: none;
+      z-index: 41;
+    }
+    .uz-pwa-top-bar::before {
+      left: 0;
+      background: radial-gradient(circle at 100% 100%, transparent 25.5px, var(--pwa-bar-bg, #EEF0F3) 26px);
+    }
+    .uz-pwa-top-bar::after {
+      right: 0;
+      background: radial-gradient(circle at 0 100%, transparent 25.5px, var(--pwa-bar-bg, #EEF0F3) 26px);
     }
 
     /* Medium Fixed-Width Bottom Pill Dock (Active Tab Expands, Outer Dock Never Shifts) */
@@ -940,6 +954,13 @@
   </style>
 </head>
 <body class="antialiased">
+  <!-- SEAMLESS PWA SPLASH HANDOFF (MATCHES #FBFAF2 SYSTEM SPLASH) -->
+  <div id="uz-pwa-splash" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-300" style="background-color:#FBFAF2;">
+    <div></div>
+    <img src="./logo.png" alt="Al-Usmania" class="w-40 h-40 object-contain" />
+    <div class="text-center text-xs font-semibold tracking-wide select-none">
+      <span style="color:#71717A;">From </span><span style="color:#0D9488;font-weight:800;">UZverse</span>
+    </div>
   </div>
 
   <!-- MAINTENANCE MODE SCREEN -->
@@ -1156,8 +1177,8 @@
           <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
           <span id="pwa-bell-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold flex items-center justify-center shadow"></span>
         </button>
-        <button id="pwa-top-profile-btn" type="button" onclick="selectPwaNavTab('account')" aria-label="Account" class="w-9 h-9 rounded-xl bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden p-1 cursor-pointer transition-transform active:scale-95 shrink-0">
-          <img src="./logo-192.png" alt="Account" class="w-full h-full object-cover" />
+        <button id="pwa-top-profile-btn" type="button" onclick="selectPwaNavTab('account')" aria-label="Account" class="w-9 h-9 rounded-full bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden p-0 cursor-pointer transition-transform active:scale-95 shrink-0 shadow-sm">
+          <img src="./logo.png" alt="Account" class="w-full h-full object-cover" />
         </button>
       </div>
     </div>
@@ -1166,7 +1187,7 @@
     <header id="portal-web-header" class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
       <div id="uz-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[48px] lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
+          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0 shadow-sm cursor-pointer hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           </button>
           <a href="#home" id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight hover:text-[var(--brand)] transition-colors"></a>
@@ -1226,7 +1247,7 @@
         <div class="space-y-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" id="drawer-logo-box" onclick="toggleMobileMenu(false); openLogoPreviewModal();" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 cursor-pointer">
+              <button type="button" id="drawer-logo-box" onclick="toggleMobileMenu(false); openLogoPreviewModal();" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0 cursor-pointer">
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
               </button>
               <span id="drawer-inst-name" class="font-bold text-sm truncate"></span>
@@ -1719,12 +1740,12 @@
       cloudinaryUploadPreset: "madrasah_upload",
       fcmVapidKey: "BAUiOX1gx1cHY_Lh3lLqOsjpXp0Lqve0CLKg9skxkzuDcD4sp02PpcuaH-eFslRLjLkMybZuVrytZo6nyf95azY",
       fcmWorkerUrl: "https://usmania-push.usmaniamadrasah-bd.workers.dev",
-      driveWebhook: "",
+      driveWebhook: "https://script.google.com/macros/s/AKfycbxhridpZr82PwjxB1DxG-BrL6z0DX5KdClb72fqKQBtWYxbdyZUakM2GHY8ld5JJBbs/exec",
       previewWorkerUrl: "",
       supportWhatsApp: "8801822295407"
     };
-    const CAMPUS_DEFAULT_FAVICON = "./favicon.png";
-    const CAMPUS_BRAND_LOGO = "./logo-512.png";
+    const CAMPUS_DEFAULT_FAVICON = "./logo.png";
+    const CAMPUS_BRAND_LOGO = "./logo.png";
 
     const THEME_PRESETS = [
       { name: "কমলা", hex: "#EA580C" },
@@ -3028,6 +3049,7 @@
       if (!s.cardShadow || !["soft","deep","none"].includes(s.cardShadow)) s.cardShadow = "soft";
       if (!s.heroStatsStyle) s.heroStatsStyle = "glass";
       if (typeof s.shortName === "undefined") s.shortName = "";
+      if (s.logo === "./logo-192.png" || s.logo === "./logo-512.png" || s.logo === "./favicon.png") s.logo = "./logo.png";
       if (typeof s.appName === "undefined" || !s.appName) s.appName = "Al-Usmania";
       if (typeof s.shareImage === "undefined") s.shareImage = "";
       if (!Array.isArray(s.academicYears) || !s.academicYears.length) s.academicYears = ["২০২৬", "২০২৫"];
@@ -3511,7 +3533,7 @@
       state.isConfigured = true;
       state.name = "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা";
       state.shortName = "উসমানিয়া মাদ্রাসা";
-      state.logo = "./logo-192.png";
+      state.logo = "./logo.png";
     }
 
     function saveState(skipCloudPush = false) {
@@ -4455,18 +4477,43 @@
       return worker ? `${worker}/?p=${id}` : getPortalDirectUrl(id);
     }
 
-    function updateDynamicFavicon() {
+    let _lastCircFavSrc = "";
+    function applyCircularFavicon(src) {
       const link = document.getElementById("uz-favicon");
+      if (!link || !src) return;
+      if (_lastCircFavSrc === src) return;
+      _lastCircFavSrc = src;
+      try {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const s = 128;
+            const cvs = document.createElement("canvas");
+            cvs.width = s; cvs.height = s;
+            const ctx = cvs.getContext("2d");
+            ctx.beginPath();
+            ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.fillStyle = "#FBFAF2";
+            ctx.fillRect(0, 0, s, s);
+            const ratio = Math.max(s / img.width, s / img.height);
+            const nw = img.width * ratio, nh = img.height * ratio;
+            ctx.drawImage(img, (s - nw) / 2, (s - nh) / 2, nw, nh);
+            link.setAttribute("href", cvs.toDataURL("image/png"));
+          } catch (e) { link.setAttribute("href", src); }
+        };
+        img.onerror = () => { link.setAttribute("href", src); };
+        img.src = src;
+      } catch (e) { link.setAttribute("href", src); }
+    }
+
+    function updateDynamicFavicon() {
       const apple = document.getElementById("uz-apple-icon");
-      if (CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode && !URL_PORTAL_ID) {
-        if (link) link.setAttribute("href", "./favicon.png");
-        if (apple) apple.setAttribute("href", "./logo-512.png");
-        return;
-      }
-      const isRootReg = !URL_PORTAL_ID && !URL_SAMPLE_MODE;
-      const targetHref = (!isRootReg && state?.isConfigured && state?.logo) ? state.logo : CAMPUS_DEFAULT_FAVICON;
-      if (link && link.getAttribute("href") !== targetHref) link.setAttribute("href", targetHref);
-      if (apple && apple.getAttribute("href") !== targetHref) apple.setAttribute("href", targetHref);
+      const logoSrc = (state?.isConfigured && state?.logo) ? state.logo : "./logo.png";
+      applyCircularFavicon(logoSrc);
+      if (apple) apple.setAttribute("href", "./logo.png");
     }
 
     function togglePassVis(inputId, btnEl) {
@@ -5306,11 +5353,11 @@
 
     async function fireRealOsNotification(title, body, refUrl = "") {
       if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-      const icon = "./logo-192.png";
+      const icon = "./logo.png";
       const opts = {
         body: body || getDisplayInstName(),
         icon,
-        badge: "./favicon.png",
+        badge: "./logo.png",
         vibrate: [200, 100, 200],
         silent: false,
         renotify: true,
@@ -5438,9 +5485,10 @@
       }
       if (profileBtn) {
         const avatar = _guardianProfile.photoURL || fbUser?.photoURL || "";
+        const fallbackLogo = state.logo || "./logo.png";
         profileBtn.innerHTML = avatar
-          ? `<img src="${_escAttr(avatar)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-lg object-cover" />`
-          : `<img src="./logo-192.png" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-lg object-contain" />`;
+          ? `<img src="${_escAttr(avatar)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`
+          : `<img src="${_escAttr(fallbackLogo)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`;
       }
     }
 
@@ -7312,7 +7360,7 @@
       if (dlbl) dlbl.textContent = I18N[currentLang]?.langName || "বাংলা";
 
       const logoHtml = state.logo
-        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-contain" />`
+        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-cover" />`
         : `<span class="w-full h-full rounded-full brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
       document.getElementById("hdr-logo-box").innerHTML = logoHtml;
       const dLogo = document.getElementById("drawer-logo-box"), dName = document.getElementById("drawer-inst-name");
@@ -16774,5 +16822,23 @@
     });
   </script>
 
+<script>
+    (function () {
+      try {
+        var isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || new URLSearchParams(window.location.search).get("app") === "1";
+        var sp = document.getElementById("uz-pwa-splash");
+        if (isApp && sp) {
+          sp.classList.remove("hidden");
+          setTimeout(function () {
+            sp.style.opacity = "0";
+            setTimeout(function () {
+              sp.remove();
+              if (typeof syncThemeColorMeta === "function") syncThemeColorMeta();
+            }, 300);
+          }, 550);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
