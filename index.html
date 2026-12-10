@@ -53,7 +53,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <link id="uz-favicon" rel="icon" type="image/png" href="./logo-192.png" />
+  <link id="uz-favicon" rel="icon" type="image/png" href="./favicon.png" />
   <link id="uz-apple-icon" rel="apple-touch-icon" href="./logo-512.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -879,6 +879,15 @@
   </style>
 </head>
 <body class="antialiased">
+  <!-- PWA IN-APP SPLASH SCREEN -->
+  <div id="uz-pwa-splash" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-500" style="background-color:#FBFAF2;">
+    <div></div>
+    <img src="./logo-512.png" alt="Logo" class="w-40 h-40 object-contain" />
+    <div class="text-center text-xs font-semibold tracking-wide select-none">
+      <span style="color:#71717A;">From </span><span style="color:#0D9488;font-weight:800;">UZverse</span>
+    </div>
+  </div>
+
 
   <!-- SAMPLE MODE TOP RIBBON -->
   <div id="sample-mode-bar" class="hidden no-print sticky top-0 z-50 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-white px-3 py-2">
@@ -1667,7 +1676,7 @@
       previewWorkerUrl: "",
       supportWhatsApp: "8801822295407"
     };
-    const CAMPUS_DEFAULT_FAVICON = "./logo-192.png";
+    const CAMPUS_DEFAULT_FAVICON = "./favicon.png";
     const CAMPUS_BRAND_LOGO = "./logo-512.png";
 
     const THEME_PRESETS = [
@@ -4515,8 +4524,19 @@
     function getHijriDateStr() {
       if (!state || !isMadrasahType(state.type) || !state.visibility?.hijriDate) return "";
       try {
-        const loc = currentLang === "ar" ? "ar-SA-u-ca-islamic" : (currentLang === "en" ? "en-US-u-ca-islamic" : "bn-BD-u-ca-islamic");
-        return new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+        if (currentLang === "ar") {
+          return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+        }
+        if (currentLang === "en") {
+          return new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+        }
+        const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date());
+        const d = parts.find((p) => p.type === "day")?.value || "";
+        const m = parseInt(parts.find((p) => p.type === "month")?.value || "1", 10);
+        const y = parts.find((p) => p.type === "year")?.value || "";
+        const bnMonths = ["মুহররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ"];
+        const mName = bnMonths[(m - 1 + 12) % 12] || "";
+        return `${toBnDigits(d)} ${mName}, ${toBnDigits(y)} হিজরি`;
       } catch (e) { return ""; }
     }
     function getDocDateString(baseDate = "") { const d = baseDate || new Date().toLocaleDateString("bn-BD"); const h = getHijriDateStr(); return h ? `${d} • ${h}` : d; }
@@ -5126,7 +5146,7 @@
     let _activePwaTab = "home";
 
     function isStandaloneAppMode() {
-      if (!URL_PORTAL_ID && !isSamplePreview) return false;
+      if (false && !URL_PORTAL_ID && !isSamplePreview) return false;
       try {
         return Boolean(
           window.matchMedia("(display-mode: standalone)").matches ||
@@ -10576,16 +10596,7 @@
 
             ${state.approvalStatus === "pending" ? `<div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-400 font-semibold">পোর্টালটি অনুমোদনের অপেক্ষায় আছে — তথ্য সাজিয়ে কর্তৃপক্ষের সাথে যোগাযোগ করুন।</div>` : ""}
 
-            <div class="edu-subtle rounded-2xl p-4 space-y-2.5 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold brand-text">পোর্টাল ও শেয়ার লিংক</span>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="copyTextSafe(getPortalDirectUrl(), 'পোর্টাল লিংক কপি হয়েছে', this)" class="px-3 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">পোর্টাল লিংক কপি</button>
-                  <button type="button" onclick="copyTextSafe(getPortalPreviewUrl(), 'শেয়ার প্রিভিউ লিংক কপি হয়েছে', this)" class="px-3 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">শেয়ার প্রিভিউ লিংক কপি</button>
-                </div>
-              </div>
-              <p class="text-[11px] text-zinc-500 truncate">${getPortalPreviewUrl()}</p>
-            </div>
+            
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">নিবন্ধিত শিক্ষার্থী</p><p class="text-lg font-extrabold brand-text mt-0.5">${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))} জন</p></div>
@@ -11550,7 +11561,7 @@
 
         body.innerHTML = `
           <div class="space-y-5 text-sm">
-            ${_cloudSubLoading ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-500 font-semibold animate-pulse">ক্লাউড থেকে শিক্ষার্থী ও রেজাল্ট ব্যাচ লোড হচ্ছে...</div>` : (state.subCollectionMode && !isSamplePreview ? `<div class="px-3.5 py-2 rounded-2xl edu-subtle border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="text-emerald-500 font-bold">✓ Sub-collection সক্রিয় • ১,০০০+ শিক্ষার্থী ও বহু বছরের রেজাল্ট প্রস্তুত</span><span class="text-zinc-500">মূল সাইট: ${toBnDigits(getCoreStateSizeKB())} KB</span></div>` : '')}
+            ${_cloudSubLoading ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-500 font-semibold animate-pulse">ক্লাউড থেকে শিক্ষার্থী ও রেজাল্ট ব্যাচ লোড হচ্ছে...</div>` : ''}
             ${classDatalist}
             ${renderSubTabsRow(subTabs, activeResultInnerTab, "activeResultInnerTab")}
 
@@ -16600,5 +16611,20 @@
       }
     });
   </script>
+<script>
+    (function () {
+      try {
+        var isApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true || new URLSearchParams(window.location.search).get("app") === "1";
+        var sp = document.getElementById("uz-pwa-splash");
+        if (isApp && sp) {
+          sp.classList.remove("hidden");
+          setTimeout(function () {
+            sp.style.opacity = "0";
+            setTimeout(function () { sp.remove(); }, 500);
+          }, 650);
+        }
+      } catch (e) {}
+    })();
+</script>
 </body>
 </html>
