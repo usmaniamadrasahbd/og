@@ -1,9 +1,10 @@
-const CACHE_NAME = "usmania-madrasah-v4";
+const CACHE_NAME = "usmania-madrasah-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.png"
+  "./logo.png",
+  "./badge.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -74,7 +75,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(title, {
       body,
       icon: "./logo.png",
-      badge: "./logo.png",
+      badge: "./badge.png",
       vibrate: [200, 100, 200],
       silent: false,
       renotify: true,
