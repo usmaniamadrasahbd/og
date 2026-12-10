@@ -20,17 +20,17 @@
       } catch (e) {}
     })();
   </script>
-  <meta property="og:site_name" content="জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা" />
-  <meta property="og:title" content="জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা | অফিসিয়াল ডিজিটাল পোর্টাল" />
-  <meta property="og:description" content="জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসার অফিসিয়াল ডিজিটাল পোর্টাল — নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও বিভাগসমূহ।" />
+  <meta property="og:site_name" content="উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা" />
+  <meta property="og:title" content="উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা | অফিসিয়াল ডিজিটাল পোর্টাল" />
+  <meta property="og:description" content="উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসার অফিসিয়াল ডিজিটাল পোর্টাল — নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও বিভাগসমূহ।" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://usmaniamadrasahbd.github.io/og/" />
   <meta property="og:image" content="https://usmaniamadrasahbd.github.io/og/logo-512.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা | অফিসিয়াল ডিজিটাল পোর্টাল" />
-  <meta name="twitter:description" content="জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসার অফিসিয়াল ডিজিটাল পোর্টাল — নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও বিভাগসমূহ।" />
+  <meta name="twitter:title" content="উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা | অফিসিয়াল ডিজিটাল পোর্টাল" />
+  <meta name="twitter:description" content="উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসার অফিসিয়াল ডিজিটাল পোর্টাল — নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও বিভাগসমূহ।" />
   <meta name="twitter:image" content="https://usmaniamadrasahbd.github.io/og/logo-512.png" />
   <script id="uz-root-jsonld" type="application/ld+json">
     {
@@ -48,7 +48,7 @@
       }
     }
   </script>
-  <meta name="theme-color" content="#000000" />
+  <meta id="uz-theme-color" name="theme-color" content="#FBFAF2" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -82,6 +82,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
   <style>
     :root {
@@ -741,92 +742,97 @@
 
     
     /* =================================================================
-       PWA INSTALLED APP MODE (GOOGLE MESSAGES TOP BAR + ANIMATED PILL NAV)
+       PWA INSTALLED APP MODE (STATIC MATERIAL 3 TOP BAR + FIXED PILL NAV)
        ================================================================= */
     html.uz-pwa-mode, html.uz-pwa-mode body { overscroll-behavior-y: contain; -webkit-user-select: none; user-select: none; }
     html.uz-pwa-mode input, html.uz-pwa-mode textarea, html.uz-pwa-mode p { -webkit-user-select: text; user-select: text; }
     html.uz-pwa-mode #portal-web-header { display: none !important; }
     html.uz-pwa-mode #pwa-top-bar { display: flex !important; }
     html.uz-pwa-mode #pwa-bottom-nav { display: flex !important; }
-    html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.5rem !important; }
-    html.uz-pwa-mode #floating-contact-bar { bottom: 5.4rem !important; }
+    html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.75rem !important; }
+    html.uz-pwa-mode #floating-contact-bar { bottom: 5.6rem !important; }
     html.uz-pwa-mode #portal-main { padding-top: 0.9rem !important; }
-    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > section:not(#pwa-tab-screen),
-    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > div:not(#pwa-tab-screen):not(#dynamic-notice-wrap) { display: none !important; }
 
+    /* True Separate Full-Screen View on Non-Home Tabs */
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > section:not(#pwa-tab-screen),
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > div:not(#pwa-tab-screen),
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-shell footer,
+    html.uz-pwa-mode.uz-pwa-screen-active #floating-contact-bar {
+      display: none !important;
+    }
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-main {
+      padding-top: 1rem !important;
+      padding-bottom: 6.25rem !important;
+      min-height: calc(100dvh - 56px);
+    }
+
+    /* Static Material 3 Elevated Top Bar (Fixed from Start, Flat Bottom) */
     .uz-pwa-top-bar {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border-bottom: 1px solid var(--border-color);
-      border-bottom-left-radius: 1.25rem;
-      border-bottom-right-radius: 1.25rem;
-      box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.18);
+      height: 56px;
+      background-color: #F3F4F6;
+      border-bottom: 1px solid #E2E5EA;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      border-radius: 0 !important;
     }
     html.dark .uz-pwa-top-bar {
-      background: rgba(0, 0, 0, 0.88);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: #141418;
+      border-bottom: 1px solid #242429;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
+    /* Rock-Solid Fixed 5-Column Bottom Pill Dock (Zero Shifting) */
     .uz-pwa-pill-dock {
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(var(--brand-rgb), 0.24);
-      box-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.22), 0 0 18px rgba(var(--brand-rgb), 0.10);
+      width: min(calc(100vw - 24px), 388px);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+      padding: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(var(--brand-rgb), 0.22);
+      box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.22), 0 0 16px rgba(var(--brand-rgb), 0.08);
     }
     html.dark .uz-pwa-pill-dock {
-      background: rgba(14, 14, 17, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.90), 0 0 22px rgba(var(--brand-rgb), 0.14);
+      background: rgba(20, 20, 24, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.88), 0 0 18px rgba(var(--brand-rgb), 0.12);
     }
 
     .uz-pwa-tab {
-      display: inline-flex;
+      width: 100%;
+      height: 48px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 42px;
-      padding: 0 12px;
+      gap: 3px;
+      padding: 4px 2px;
       border-radius: 9999px;
       color: var(--text-muted);
       background: transparent;
-      border: 1px solid transparent;
-      flex-shrink: 0;
+      border: none;
       cursor: pointer;
-      transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.28s ease,
-                  padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.28s ease,
-                  transform 0.2s ease;
+      transition: background-color 0.22s ease, color 0.22s ease, transform 0.16s ease;
     }
-    .uz-pwa-tab:active { transform: scale(0.94); }
+    .uz-pwa-tab:active { transform: scale(0.95); }
     .uz-pwa-tab-lbl {
-      display: inline-block;
-      max-width: 0;
-      opacity: 0;
-      margin-left: 0;
+      display: block;
+      max-width: 100%;
       overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12.5px;
+      font-size: 10px;
       font-weight: 700;
-      transition: max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.26s ease,
-                  margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      line-height: 1.1;
+      padding: 0 2px;
     }
     .uz-pwa-tab.active {
       background: var(--brand-fill, var(--brand));
       color: var(--brand-contrast, #FFFFFF);
-      padding: 0 16px;
-      box-shadow: 0 6px 18px -6px rgba(var(--brand-rgb), 0.55);
-    }
-    .uz-pwa-tab.active .uz-pwa-tab-lbl {
-      max-width: 110px;
-      opacity: 1;
-      margin-left: 7px;
-    }
-    html[dir="rtl"] .uz-pwa-tab.active .uz-pwa-tab-lbl {
-      margin-left: 0;
-      margin-right: 7px;
+      box-shadow: 0 4px 14px -4px rgba(var(--brand-rgb), 0.55);
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -880,9 +886,9 @@
 </head>
 <body class="antialiased">
   <!-- PWA IN-APP SPLASH SCREEN -->
-  <div id="uz-pwa-splash" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-500" style="background-color:#FBFAF2;">
+  <div id="uz-pwa-splash" class="hidden fixed inset-0 z-[9999] flex flex-col items-center justify-between py-12 px-6 transition-opacity duration-300" style="background-color:#FBFAF2;">
     <div></div>
-    <img src="./logo-512.png" alt="Logo" class="w-40 h-40 object-contain" />
+    <img src="./logo-512.png" alt="Logo" class="w-36 h-36 object-contain" />
     <div class="text-center text-xs font-semibold tracking-wide select-none">
       <span style="color:#71717A;">From </span><span style="color:#0D9488;font-weight:800;">UZverse</span>
     </div>
@@ -1103,16 +1109,21 @@
        ===================================================================== -->
   <div id="portal-shell" class="hidden">
 
-    <!-- PWA INSTALLED APP TOP BAR (GOOGLE MESSAGES STYLE — SHOWN IN STANDALONE APP MODE) -->
-    <div id="pwa-top-bar" class="hidden uz-pwa-top-bar sticky top-0 z-40 px-4 py-2.5 min-h-[56px] items-center justify-between gap-3">
-      <a href="#home" id="pwa-top-title" onclick="selectPwaNavTab('home')" class="text-sm sm:text-[15px] font-bold tracking-tight truncate flex-1 min-w-0 hover:text-[var(--brand)] transition-colors"></a>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="pwa-bell-btn" type="button" onclick="selectPwaNavTab('notifications')" aria-label="নোটিফিকেশন" class="relative w-9 h-9 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer transition-colors">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span id="pwa-bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow"></span>
+    <!-- PWA INSTALLED APP TOP BAR (STATIC MATERIAL 3 ELEVATION) -->
+    <div id="pwa-top-bar" class="hidden uz-pwa-top-bar sticky top-0 z-40 px-3.5 items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <button id="pwa-top-back-btn" type="button" onclick="selectPwaNavTab('home')" aria-label="Back" class="hidden w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 items-center justify-center cursor-pointer shrink-0 transition-colors">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
         </button>
-        <button id="pwa-top-logo" type="button" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center overflow-hidden p-0.5 cursor-pointer hover:scale-105 transition-transform shrink-0">
-          <i data-lucide="book-open" class="w-4 h-4 brand-text"></i>
+        <button id="pwa-top-title" type="button" onclick="selectPwaNavTab('home')" class="text-[16px] font-bold tracking-tight truncate text-start min-w-0 cursor-pointer transition-all"></button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pwa-bell-btn" type="button" onclick="selectPwaNavTab('notifications')" aria-label="Notifications" class="relative w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors">
+          <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
+          <span id="pwa-bell-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold flex items-center justify-center shadow"></span>
+        </button>
+        <button id="pwa-top-profile-btn" type="button" onclick="selectPwaNavTab('account')" aria-label="Account" class="w-9 h-9 rounded-full bg-[#FBFAF2] dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden cursor-pointer transition-transform active:scale-95 shrink-0">
+          <img src="./logo-192.png" alt="Account" class="w-full h-full object-cover" />
         </button>
       </div>
     </div>
@@ -1463,7 +1474,7 @@
 
     <!-- PWA INSTALLED APP ANIMATED BOTTOM PILL NAV (STANDALONE ONLY) -->
     <nav id="pwa-bottom-nav" aria-label="App Navigation" class="hidden fixed bottom-0 left-0 right-0 z-40 px-3 pt-1 pb-3 justify-center pointer-events-none no-print" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-      <div id="pwa-bottom-pill-track" class="uz-pwa-pill-dock pointer-events-auto max-w-full rounded-full p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+      <div id="pwa-bottom-pill-track" class="uz-pwa-pill-dock pointer-events-auto"></div>
     </nav>
 
     <!-- FLOATING CALL & WHATSAPP BAR -->
@@ -1672,6 +1683,8 @@
       // Cloudinary (ফ্রি ২৫ GB মিডিয়া ও PDF হোস্টিং — Google Drive-এর বিকল্প)
       cloudinaryCloudName: "sytrq73w",
       cloudinaryUploadPreset: "madrasah_upload",
+      fcmVapidKey: "",
+      fcmWorkerUrl: "",
       driveWebhook: "",
       previewWorkerUrl: "",
       supportWhatsApp: "8801822295407"
@@ -2070,6 +2083,39 @@
         fb_submit: "বার্তা পাঠান",
         fb_sent_msg: "আপনার বার্তা কর্তৃপক্ষের কাছে সফলভাবে পাঠানো হয়েছে।",
         theme_light: "লাইট মোড", theme_dark: "ডার্ক মোড", details_btn: "বিস্তারিত দেখুন", all_years: "সকল সাল", all_exams: "সকল পরীক্ষা", dept_features_lbl: "বিভাগের বৈশিষ্ট্য", dept_teachers_lbl: "বিভাগের শিক্ষকবৃন্দ", all_rights: "সর্বস্বত্ব সংরক্ষিত।",
+        pwa_tab_routine: "রুটিন",
+        pwa_tab_result: "রেজাল্ট",
+        pwa_notifications: "নোটিফিকেশন",
+        pwa_no_notifications: "এখনো কোনো নোটিফিকেশন নেই",
+        pwa_no_notices: "কোনো নোটিশ নেই",
+        pwa_no_routine: "ক্লাস রুটিন যুক্ত করা হয়নি",
+        pwa_no_depts: "কোনো বিভাগ নেই",
+        pwa_no_lit: "কোনো লেখা নেই",
+        pwa_enable_notif: "নোটিফিকেশন চালু করুন",
+        pwa_notif_active: "নোটিফিকেশন চালু আছে",
+        pwa_test_notif: "টেস্ট করুন",
+        pwa_notif_denied: "নোটিফিকেশন অনুমতি দেওয়া হয়নি",
+        pwa_notif_unsupported: "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট করে না",
+        pwa_notif_enabled_toast: "নোটিফিকেশন চালু হয়েছে",
+        pwa_notif_test_msg: "নোটিফিকেশন সঠিকভাবে কাজ করছে",
+        acc_title: "আমার অ্যাকাউন্ট",
+        acc_login_google: "Google দিয়ে লগইন করুন",
+        acc_logout: "লগআউট",
+        acc_linked_students: "যুক্ত শিক্ষার্থী",
+        acc_add_student: "শিক্ষার্থী যুক্ত করুন",
+        acc_dakhila_ph: "দাখিলা নম্বর",
+        acc_guardian_phone_ph: "অভিভাবকের মোবাইল নম্বর",
+        acc_btn_add: "যুক্ত করুন",
+        acc_btn_remove: "সরান",
+        acc_no_students: "কোনো শিক্ষার্থী যুক্ত করা হয়নি",
+        acc_login_required: "আগে Google দিয়ে লগইন করুন",
+        acc_invalid_match: "দাখিলা ও অভিভাবকের মোবাইল নম্বর মেলেনি",
+        acc_already_added: "এই শিক্ষার্থী আগেই যুক্ত আছে",
+        acc_added_ok: "শিক্ষার্থী যুক্ত হয়েছে",
+        acc_removed_ok: "শিক্ষার্থী সরানো হয়েছে",
+        acc_check_result: "রেজাল্ট দেখুন",
+        acc_verifying: "যাচাই করা হচ্ছে...",
+        acc_logout_ok: "লগআউট সম্পন্ন হয়েছে",
         powered_prefix: "কারিগরি সহযোগিতায়:"
       },
       en: {
@@ -2218,6 +2264,39 @@
         fb_submit: "Send Message",
         fb_sent_msg: "Your message has been delivered to the administration.",
         theme_light: "Light Mode", theme_dark: "Dark Mode", details_btn: "View Details", all_years: "All Years", all_exams: "All Exams", dept_features_lbl: "Department Highlights", dept_teachers_lbl: "Department Faculty", all_rights: "All rights reserved.",
+        pwa_tab_routine: "Routine",
+        pwa_tab_result: "Result",
+        pwa_notifications: "Notifications",
+        pwa_no_notifications: "No notifications yet",
+        pwa_no_notices: "No notices available",
+        pwa_no_routine: "No class routine added",
+        pwa_no_depts: "No departments available",
+        pwa_no_lit: "No articles available",
+        pwa_enable_notif: "Enable Notifications",
+        pwa_notif_active: "Notifications Active",
+        pwa_test_notif: "Test",
+        pwa_notif_denied: "Notification permission denied",
+        pwa_notif_unsupported: "Notifications are not supported in this browser",
+        pwa_notif_enabled_toast: "Notifications enabled",
+        pwa_notif_test_msg: "Notifications are working properly",
+        acc_title: "My Account",
+        acc_login_google: "Sign in with Google",
+        acc_logout: "Sign Out",
+        acc_linked_students: "Linked Students",
+        acc_add_student: "Add Student",
+        acc_dakhila_ph: "Dakhila Number",
+        acc_guardian_phone_ph: "Guardian Phone Number",
+        acc_btn_add: "Add",
+        acc_btn_remove: "Remove",
+        acc_no_students: "No students linked yet",
+        acc_login_required: "Please sign in with Google first",
+        acc_invalid_match: "Dakhila number and guardian phone did not match",
+        acc_already_added: "This student is already linked",
+        acc_added_ok: "Student linked successfully",
+        acc_removed_ok: "Student removed",
+        acc_check_result: "View Result",
+        acc_verifying: "Verifying...",
+        acc_logout_ok: "Signed out successfully",
         powered_prefix: "Powered by:"
       },
       ar: {
@@ -2366,6 +2445,39 @@
         fb_submit: "إرسال الرسالة",
         fb_sent_msg: "تم إرسال رسالتك إلى الإدارة بنجاح.",
         theme_light: "الوضع النهاري", theme_dark: "الوضع الليلي", details_btn: "عرض التفاصيل", all_years: "جميع السنوات", all_exams: "جميع الامتحانات", dept_features_lbl: "مميزات القسم", dept_teachers_lbl: "أساتذة القسم", all_rights: "جميع الحقوق محفوظة.",
+        pwa_tab_routine: "الجدول",
+        pwa_tab_result: "النتائج",
+        pwa_notifications: "الإشعارات",
+        pwa_no_notifications: "لا توجد إشعارات بعد",
+        pwa_no_notices: "لا توجد إعلانات",
+        pwa_no_routine: "لم تتم إضافة جدول الدروس",
+        pwa_no_depts: "لا توجد أقسام",
+        pwa_no_lit: "لا توجد مقالات",
+        pwa_enable_notif: "تفعيل الإشعارات",
+        pwa_notif_active: "الإشعارات مفعلة",
+        pwa_test_notif: "اختبار",
+        pwa_notif_denied: "تم رفض إذن الإشعارات",
+        pwa_notif_unsupported: "المتصفح لا يدعم الإشعارات",
+        pwa_notif_enabled_toast: "تم تفعيل الإشعارات",
+        pwa_notif_test_msg: "الإشعارات تعمل بشكل صحيح",
+        acc_title: "حسابي",
+        acc_login_google: "تسجيل الدخول عبر جوجل",
+        acc_logout: "تسجيل الخروج",
+        acc_linked_students: "الطلاب المرتبطون",
+        acc_add_student: "إضافة طالب",
+        acc_dakhila_ph: "رقم القيد",
+        acc_guardian_phone_ph: "رقم هاتف ولي الأمر",
+        acc_btn_add: "إضافة",
+        acc_btn_remove: "إزالة",
+        acc_no_students: "لم يتم ربط أي طالب بعد",
+        acc_login_required: "يرجى تسجيل الدخول عبر جوجل أولاً",
+        acc_invalid_match: "رقم القيد ورقم الهاتف غير متطابقين",
+        acc_already_added: "هذا الطالب مرتبط بالفعل",
+        acc_added_ok: "تم ربط الطالب بنجاح",
+        acc_removed_ok: "تمت إزالة الطالب",
+        acc_check_result: "عرض النتيجة",
+        acc_verifying: "جارٍ التحقق...",
+        acc_logout_ok: "تم تسجيل الخروج",
         powered_prefix: "بدعم تقني من:"
       },
       ur: {
@@ -2514,6 +2626,39 @@
         fb_submit: "پیغام بھیجیں",
         fb_sent_msg: "آپ کا پیغام انتظامیہ تک کامیابی سے پہنچ گیا ہے۔",
         theme_light: "لائٹ موڈ", theme_dark: "ڈارک موڈ", details_btn: "تفصیلات دیکھیں", all_years: "تمام سال", all_exams: "تمام امتحانات", dept_features_lbl: "شعبے کی خصوصیات", dept_teachers_lbl: "شعبے کے اساتذہ", all_rights: "جملہ حقوق محفوظ ہیں۔",
+        pwa_tab_routine: "روٹین",
+        pwa_tab_result: "نتائج",
+        pwa_notifications: "اطلاعات",
+        pwa_no_notifications: "ابھی کوئی اطلاع نہیں",
+        pwa_no_notices: "کوئی اعلان نہیں",
+        pwa_no_routine: "کلاس روٹین شامل نہیں کیا گیا",
+        pwa_no_depts: "کوئی شعبہ نہیں",
+        pwa_no_lit: "کوئی تحریر نہیں",
+        pwa_enable_notif: "اطلاعات چالو کریں",
+        pwa_notif_active: "اطلاعات چالو ہیں",
+        pwa_test_notif: "ٹیسٹ کریں",
+        pwa_notif_denied: "اطلاعات کی اجازت نہیں دی گئی",
+        pwa_notif_unsupported: "یہ براؤزر اطلاعات کی سہولت نہیں رکھتا",
+        pwa_notif_enabled_toast: "اطلاعات چالو ہو گئیں",
+        pwa_notif_test_msg: "اطلاعات درست کام کر رہی ہیں",
+        acc_title: "میرا اکاؤنٹ",
+        acc_login_google: "گوگل سے لاگ ان کریں",
+        acc_logout: "لاگ آؤٹ",
+        acc_linked_students: "منسلک طلبہ",
+        acc_add_student: "طالب علم شامل کریں",
+        acc_dakhila_ph: "داخلہ نمبر",
+        acc_guardian_phone_ph: "سرپرست کا موبائل نمبر",
+        acc_btn_add: "شامل کریں",
+        acc_btn_remove: "ہٹائیں",
+        acc_no_students: "ابھی کوئی طالب علم شامل نہیں",
+        acc_login_required: "پہلے گوگل سے لاگ ان کریں",
+        acc_invalid_match: "داخلہ اور موبائل نمبر مطابقت نہیں رکھتے",
+        acc_already_added: "یہ طالب علم پہلے سے شامل ہے",
+        acc_added_ok: "طالب علم شامل ہو گیا",
+        acc_removed_ok: "طالب علم ہٹا دیا گیا",
+        acc_check_result: "نتیجہ دیکھیں",
+        acc_verifying: "تصدیق ہو رہی ہے...",
+        acc_logout_ok: "لاگ آؤٹ مکمل ہو گیا",
         powered_prefix: "تکنیکی تعاون:"
       },
       hi: {
@@ -2662,6 +2807,39 @@
         fb_submit: "संदेश भेजें",
         fb_sent_msg: "आपका संदेश प्रशासन को सफलतापूर्वक भेज दिया गया है।",
         theme_light: "लाइट मोड", theme_dark: "डार्क मोड", details_btn: "विवरण देखें", all_years: "सभी वर्ष", all_exams: "सभी परीक्षाएँ", dept_features_lbl: "विभाग की विशेषताएँ", dept_teachers_lbl: "विभाग के शिक्षक", all_rights: "सर्वाधिकार सुरक्षित।",
+        pwa_tab_routine: "रूटीन",
+        pwa_tab_result: "परिणाम",
+        pwa_notifications: "सूचनाएँ",
+        pwa_no_notifications: "अभी कोई सूचना नहीं है",
+        pwa_no_notices: "कोई सूचना नहीं है",
+        pwa_no_routine: "कक्षा रूटीन नहीं जोड़ा गया है",
+        pwa_no_depts: "कोई विभाग नहीं है",
+        pwa_no_lit: "कोई लेख नहीं है",
+        pwa_enable_notif: "सूचनाएँ चालू करें",
+        pwa_notif_active: "सूचनाएँ चालू हैं",
+        pwa_test_notif: "परीक्षण करें",
+        pwa_notif_denied: "सूचना अनुमति नहीं दी गई",
+        pwa_notif_unsupported: "यह ब्राउज़र सूचना का समर्थन नहीं करता",
+        pwa_notif_enabled_toast: "सूचनाएँ चालू हो गईं",
+        pwa_notif_test_msg: "सूचनाएँ सही से काम कर रही हैं",
+        acc_title: "मेरा खाता",
+        acc_login_google: "Google से लॉगिन करें",
+        acc_logout: "लॉगआउट",
+        acc_linked_students: "जुड़े छात्र",
+        acc_add_student: "छात्र जोड़ें",
+        acc_dakhila_ph: "दाखिला नंबर",
+        acc_guardian_phone_ph: "अभिभावक का मोबाइल नंबर",
+        acc_btn_add: "जोड़ें",
+        acc_btn_remove: "हटाएं",
+        acc_no_students: "अभी कोई छात्र जुड़ा नहीं है",
+        acc_login_required: "कृपया पहले Google से लॉगिन करें",
+        acc_invalid_match: "दाखिला और मोबाइल नंबर मेल नहीं खाए",
+        acc_already_added: "यह छात्र पहले से जुड़ा है",
+        acc_added_ok: "छात्र जुड़ गया",
+        acc_removed_ok: "छात्र हटा दिया गया",
+        acc_check_result: "परिणाम देखें",
+        acc_verifying: "सत्यापन हो रहा है...",
+        acc_logout_ok: "लॉगआउट सफल रहा",
         powered_prefix: "तकनीकी सहयोग:"
       }
     };
@@ -3435,7 +3613,7 @@
           adminPassword: "demo",
           brandColor: "#10B981",
           heroLayout: "split",
-          name: "জামিয়া উসমানিয়া আরাবিয়া মাদ্রাসা",
+          name: "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা",
           nameEn: "Jamia Usmania Arabia Madrasah",
           nameAr: "الجامعة العثمانية العربية",
           board: "বেফাকুল মাদারিসিল আরাবিয়া বাংলাদেশ",
@@ -3447,7 +3625,7 @@
           whatsapp: "০১৭১১-০০০০০০",
           address: "আংগারিয়া বাজার, শরীয়তপুর সদর, শরীয়তপুর",
           officeHours: "শনিবার – বৃহস্পতিবার • সকাল ৮:০০টা – দুপুর ২:০০টা",
-          heroTitle: "জামিয়া উসমানিয়া আরাবিয়া মাদ্রাসা",
+          heroTitle: "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা",
           heroTitleEn: "Jamia Usmania Arabia Madrasah",
           heroTitleAr: "الجامعة العثمانية العربية",
           heroDesc: "কুরআন, হাদিস ও আদর্শ ইসলামি শিক্ষার মাধ্যমে যোগ্য আলেম ও চরিত্রবান প্রজন্ম গড়ে তোলার একটি বিশ্বস্ত দ্বীনি শিক্ষাপ্রতিষ্ঠান।",
@@ -3539,7 +3717,7 @@
         s.specialModules.fund = {
           enabled: true, title: "অনুদান ও ব্যাংক তথ্য", contactPhone: "০১৭১১-০০০০০০",
           accounts: [
-            { bankName: "ইসলামী ব্যাংক বাংলাদেশ পিএলসি", fundName: "এতিমখানা ও লিল্লাহ বোর্ডিং", accountTitle: "জামিয়া উসমানিয়া মাদ্রাসা তহবিল", number: "২০৫০-২১৪০-২০০৩৪৫৮১২", branch: "শরীয়তপুর শাখা", phone: "০১৭১১-১১১১১১" },
+            { bankName: "ইসলামী ব্যাংক বাংলাদেশ পিএলসি", fundName: "এতিমখানা ও লিল্লাহ বোর্ডিং", accountTitle: "উসমানিয়া মাদ্রাসা তহবিল", number: "২০৫০-২১৪০-২০০৩৪৫৮১২", branch: "শরীয়তপুর শাখা", phone: "০১৭১১-১১১১১১" },
             { bankName: "বিকাশ", fundName: "সাধারণ ও উন্নয়ন তহবিল", accountTitle: "অফিস নম্বর", number: "০১৭১১-০০০০০০", branch: "পার্সোনাল", phone: "০১৭১১-০০০০০০" }
           ]
         };
@@ -3713,6 +3891,7 @@
         if (raw) {
           const parsed = normalizeState(JSON.parse(raw));
           parsed.type = "qawmi";
+          if (parsed.name === "জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা") parsed.name = "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা";
           state = parsed;
           return;
         }
@@ -3720,7 +3899,7 @@
       state = createEmptyState("qawmi");
       state.type = "qawmi";
       state.isConfigured = true;
-      state.name = "জামিয়া উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা";
+      state.name = "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা";
       state.shortName = "উসমানিয়া মাদ্রাসা";
       state.logo = "./logo-192.png";
     }
@@ -3987,6 +4166,8 @@
           fbUser = user || null;
           if (fbUser) {
             await loadPrivateSecretsFromCloud();
+            await syncGuardianProfileFromCloud(fbUser);
+            initFcmForegroundListener();
             if (sessionRole && URL_PORTAL_ID && state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) {
               loadAllSubcollectionsForAdmin(false);
             }
@@ -4666,6 +4847,11 @@
     function updateDynamicFavicon() {
       const link = document.getElementById("uz-favicon");
       const apple = document.getElementById("uz-apple-icon");
+      if (CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode && !URL_PORTAL_ID) {
+        if (link) link.setAttribute("href", "./favicon.png");
+        if (apple) apple.setAttribute("href", "./logo-512.png");
+        return;
+      }
       const isRootReg = !URL_PORTAL_ID && !URL_SAMPLE_MODE;
       const targetHref = (!isRootReg && state?.isConfigured && state?.logo) ? state.logo : CAMPUS_DEFAULT_FAVICON;
       if (link && link.getAttribute("href") !== targetHref) link.setAttribute("href", targetHref);
@@ -4715,9 +4901,19 @@
       const onMqChange = () => { if (!safeLSGet("uz_edu_theme")) applyInitialTheme(); };
       if (mq.addEventListener) mq.addEventListener("change", onMqChange);
     } catch (e) {}
+    function syncThemeColorMeta() {
+      try {
+        const meta = document.getElementById("uz-theme-color") || document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        meta.setAttribute("content", isDark ? "#141418" : "#F3F4F6");
+      } catch (e) {}
+    }
+    syncThemeColorMeta();
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle("dark");
       safeLSSet("uz_edu_theme", isDark ? "dark" : "light");
+      syncThemeColorMeta();
     }
 
     function compressImageToDataURL(file, maxWidth = 650, quality = 0.80, preserveAlpha = false) {
@@ -5179,21 +5375,23 @@
     }
 
     function setupDynamicPwa() {
+      // Keep static ./manifest.json in standalone dedicated mode so #FBFAF2 splash & icons stay rock-solid
+      if (CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode && !URL_PORTAL_ID) return;
       try {
         const iconSrc = (state.logo && (state.logo.startsWith("http") || state.logo.startsWith("data:image/"))) ? state.logo : CAMPUS_DEFAULT_FAVICON;
         const iconType = iconSrc.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png";
         const manifest = {
-          name: state.name || "Campus",
-          short_name: (state.shortName || state.name || "Campus").slice(0, 18),
+          name: state.name || "উসমানিয়া কওমিয়া আরাবিয়া মাদ্রাসা",
+          short_name: (state.shortName || state.name || "উসমানিয়া মাদ্রাসা").slice(0, 18),
           start_url: window.location.href,
           scope: "./",
           display: "standalone",
           orientation: "portrait",
-          background_color: "#000000",
-          theme_color: state.brandColor || "#EA580C",
+          background_color: "#FBFAF2",
+          theme_color: state.brandColor || "#10B981",
           icons: [
             { src: iconSrc, sizes: "192x192", type: iconType, purpose: "any" },
-            { src: iconSrc, sizes: "512x512", type: iconType, purpose: "maskable" }
+            { src: iconSrc, sizes: "512x512", type: iconType, purpose: "any maskable" }
           ]
         };
         const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
@@ -5201,6 +5399,251 @@
         if (!link) { link = document.createElement("link"); link.rel = "manifest"; document.head.appendChild(link); }
         link.href = url;
       } catch (e) {}
+    }
+
+    // =====================================================================
+    // FCM PUSH + GUARDIAN ACCOUNT & MULTI-DAKHILA SUBSCRIPTION ENGINE
+    // =====================================================================
+    let _guardianProfile = { uid: "", email: "", name: "", photoURL: "", students: [], fcmToken: "" };
+    let _fcmInitialized = false;
+
+    function _guardianCacheKey() { return "uz_guardian_sub_" + getActivePortalId(); }
+    function _deviceAnonId() {
+      let id = safeLSGet("uz_device_sub_id", "");
+      if (!id) { id = "dev_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); safeLSSet("uz_device_sub_id", id); }
+      return id;
+    }
+
+    function loadGuardianLocalCache() {
+      try {
+        const raw = safeLSGet(_guardianCacheKey(), "");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            _guardianProfile = {
+              uid: parsed.uid || "",
+              email: parsed.email || "",
+              name: parsed.name || "",
+              photoURL: parsed.photoURL || "",
+              students: Array.isArray(parsed.students) ? parsed.students : [],
+              fcmToken: parsed.fcmToken || ""
+            };
+          }
+        }
+      } catch (e) {}
+    }
+    loadGuardianLocalCache();
+
+    function saveGuardianLocalCache() {
+      try { safeLSSet(_guardianCacheKey(), JSON.stringify(_guardianProfile)); } catch (e) {}
+    }
+
+    function _normPhoneLast10(p) {
+      const d = normalizeDigits(p).replace(/\D/g, "");
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
+
+    async function syncGuardianProfileFromCloud(user) {
+      if (!user || !user.uid) return;
+      _guardianProfile.uid = user.uid;
+      _guardianProfile.email = (user.email || "").toLowerCase();
+      _guardianProfile.name = user.displayName || user.email || "";
+      _guardianProfile.photoURL = user.photoURL || "";
+      saveGuardianLocalCache();
+
+      if (fbDb && cloudConnected && !isSamplePreview) {
+        try {
+          const docRef = fbDb.collection("campus_portals").doc(getActivePortalId()).collection("subscribers").doc(user.uid);
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const d = snap.data() || {};
+            if (Array.isArray(d.students)) _guardianProfile.students = d.students;
+            if (d.fcmToken && !_guardianProfile.fcmToken) _guardianProfile.fcmToken = d.fcmToken;
+            saveGuardianLocalCache();
+          } else {
+            await persistGuardianProfileToCloud();
+          }
+        } catch (e) {}
+      }
+      if (isStandaloneAppMode()) renderPwaAppChrome();
+    }
+
+    async function persistGuardianProfileToCloud() {
+      saveGuardianLocalCache();
+      if (!fbDb || !cloudConnected || isSamplePreview) return false;
+      const docId = _guardianProfile.uid || _deviceAnonId();
+      const dakhilaNumbers = [...new Set((_guardianProfile.students || []).map((s) => normalizeDigits(s.dakhila)).filter(Boolean))];
+      try {
+        await fbDb.collection("campus_portals").doc(getActivePortalId()).collection("subscribers").doc(docId).set({
+          uid: _guardianProfile.uid || "",
+          email: _guardianProfile.email || "",
+          name: _guardianProfile.name || "",
+          fcmToken: _guardianProfile.fcmToken || "",
+          dakhilaNumbers,
+          students: _guardianProfile.students || [],
+          updatedAt: Date.now()
+        }, { merge: true });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function initFcmForegroundListener() {
+      if (_fcmInitialized || !fbApp || typeof firebase === "undefined" || !firebase.messaging) return;
+      try {
+        if (typeof firebase.messaging.isSupported === "function" && !firebase.messaging.isSupported()) return;
+        const messaging = fbApp.messaging();
+        messaging.onMessage((payload) => {
+          const n = payload?.notification || {};
+          const d = payload?.data || {};
+          fireRealOsNotification(n.title || d.title || getDisplayInstName(), n.body || d.body || "", d.url || window.location.href);
+        });
+        _fcmInitialized = true;
+      } catch (e) {}
+    }
+
+    async function obtainAndSaveFcmToken() {
+      const vapidKey = String(state?.fcmVapidKey || CAMPUS_CLOUD_DEFAULTS.fcmVapidKey || "").trim();
+      if (!vapidKey || !fbApp || typeof firebase === "undefined" || !firebase.messaging) return "";
+      try {
+        const reg = _swReg || (await registerCampusServiceWorker()) || (navigator.serviceWorker && await navigator.serviceWorker.ready.catch(() => null));
+        const messaging = fbApp.messaging();
+        const token = await messaging.getToken({ vapidKey, serviceWorkerRegistration: reg || undefined });
+        if (token) {
+          _guardianProfile.fcmToken = token;
+          await persistGuardianProfileToCloud();
+          initFcmForegroundListener();
+          return token;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    async function sendFcmPushViaWorker({ title, body, targetDakhila = "", url = "./" }) {
+      const workerUrl = String(state?.fcmWorkerUrl || CAMPUS_CLOUD_DEFAULTS.fcmWorkerUrl || "").trim();
+      if (!workerUrl || isSamplePreview || !fbAuth?.currentUser) return false;
+      try {
+        const idToken = await fbAuth.currentUser.getIdToken();
+        const res = await fetch(workerUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + idToken
+          },
+          body: JSON.stringify({
+            portalId: getActivePortalId(),
+            title: String(title || getDisplayInstName()).slice(0, 120),
+            body: String(body || "").slice(0, 240),
+            targetDakhila: normalizeDigits(targetDakhila || ""),
+            url
+          })
+        });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+
+    async function signInGuardianGoogle() {
+      if (!fbAuth) { showToast("Firebase সংযুক্ত নয়"); return; }
+      await signInFirebaseGoogle(async (user) => {
+        await syncGuardianProfileFromCloud(user);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          await obtainAndSaveFcmToken();
+        }
+        renderPwaAppChrome();
+      });
+    }
+
+    async function signOutGuardianGoogle() {
+      try { if (fbAuth && fbAuth.currentUser) await fbAuth.signOut(); } catch (e) {}
+      _guardianProfile = { uid: "", email: "", name: "", photoURL: "", students: [], fcmToken: _guardianProfile.fcmToken || "" };
+      saveGuardianLocalCache();
+      showToast(t("acc_logout_ok"));
+      renderPwaAppChrome();
+    }
+
+    async function lookupStudentForVerification(normDakhila, normPhone10) {
+      const checkList = (arr) => (arr || []).find((st) => {
+        const stDakhila = normalizeDigits(st.studentId || st.dakhila || "");
+        if (!stDakhila || stDakhila !== normDakhila) return false;
+        const g10 = _normPhoneLast10(st.guardianPhone || "");
+        const s10 = _normPhoneLast10(st.studentPhone || st.phone || "");
+        if (g10) return g10 === normPhone10;
+        if (s10) return s10 === normPhone10;
+        return false;
+      });
+      let match = checkList(state.students);
+      if (match) return match;
+
+      if (!isSamplePreview && fbDb && cloudConnected && state.subCollectionMode) {
+        try {
+          const snap = await fbDb.collection("campus_portals").doc(getActivePortalId()).collection("student_batches").get();
+          for (const doc of snap.docs) {
+            const found = checkList(doc.data()?.items);
+            if (found) return found;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function addLinkedStudentByDakhila(e) {
+      e.preventDefault();
+      if (!_guardianProfile.uid && !fbUser) {
+        showToast(t("acc_login_required"));
+        return;
+      }
+      const dakhilaEl = document.getElementById("acc-dakhila-input");
+      const phoneEl = document.getElementById("acc-gphone-input");
+      const btnEl = document.getElementById("acc-add-submit-btn");
+      const normDakhila = normalizeDigits(dakhilaEl?.value || "");
+      const normPhone10 = _normPhoneLast10(phoneEl?.value || "");
+      if (!normDakhila || normPhone10.length < 10) {
+        showToast(t("acc_invalid_match"));
+        return;
+      }
+      if ((_guardianProfile.students || []).some((s) => normalizeDigits(s.dakhila) === normDakhila)) {
+        showToast(t("acc_already_added"));
+        return;
+      }
+      const prevTxt = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = t("acc_verifying"); }
+      try {
+        const matched = await lookupStudentForVerification(normDakhila, normPhone10);
+        if (!matched) {
+          showToast(t("acc_invalid_match"), 3200);
+          return;
+        }
+        _guardianProfile.students.push({
+          dakhila: normDakhila,
+          name: matched.name || "",
+          className: matched.className || "",
+          roll: matched.roll || ""
+        });
+        await persistGuardianProfileToCloud();
+        if (dakhilaEl) dakhilaEl.value = "";
+        if (phoneEl) phoneEl.value = "";
+        showToast(t("acc_added_ok"));
+        renderPwaAppChrome();
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevTxt; }
+      }
+    }
+
+    async function removeLinkedStudent(normDakhila) {
+      _guardianProfile.students = (_guardianProfile.students || []).filter((s) => normalizeDigits(s.dakhila) !== normalizeDigits(normDakhila));
+      await persistGuardianProfileToCloud();
+      showToast(t("acc_removed_ok"));
+      renderPwaAppChrome();
+    }
+
+    function openLinkedStudentResult(dakhila, className = "") {
+      selectPwaNavTab("result");
+      setTimeout(() => {
+        const clsEl = document.getElementById("res-class");
+        const rollEl = document.getElementById("res-roll");
+        if (clsEl && className) clsEl.value = className;
+        if (rollEl) rollEl.value = dakhila;
+        searchStudentResult();
+      }, 60);
     }
 
     function _notifSeenKey() { return "uz_notif_seen_" + getActivePortalId(); }
@@ -5213,7 +5656,6 @@
         seen.add(it.id);
         list.push(it);
       });
-      // Also include latest notices so existing portals immediately have rich notifications
       (state.notices || []).slice(0, 8).forEach((n) => {
         const nid = "notice_" + n.id;
         if (seen.has(nid)) return;
@@ -5222,7 +5664,7 @@
         list.push({
           id: nid,
           type: "notice",
-          title: getItemText(n, "title") || n.title || "নতুন নোটিশ",
+          title: getItemText(n, "title") || n.title || "",
           body: (getItemText(n, "body") || n.body || "").slice(0, 120),
           refId: n.id,
           date: n.date || "",
@@ -5233,7 +5675,7 @@
       return list.slice(0, 25);
     }
 
-    function pushPortalNotificationRecord(type, title, body, refId = "") {
+    function pushPortalNotificationRecord(type, title, body, refId = "", targetDakhila = "") {
       if (!state || isSamplePreview) return;
       if (!Array.isArray(state.notificationsFeed)) state.notificationsFeed = [];
       const id = `${type}_${refId || Date.now()}`;
@@ -5243,21 +5685,25 @@
         title: String(title || "").slice(0, 110),
         body: String(body || "").slice(0, 160),
         refId,
+        targetDakhila: normalizeDigits(targetDakhila || ""),
         date: new Date().toLocaleDateString("bn-BD"),
         createdAt: Date.now()
       });
       if (state.notificationsFeed.length > 25) state.notificationsFeed.length = 25;
+      sendFcmPushViaWorker({ title, body, targetDakhila, url: "./" });
     }
 
     async function fireRealOsNotification(title, body, refUrl = "") {
       if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-      const icon = (state?.logo && state.logo.startsWith("http")) ? state.logo : CAMPUS_DEFAULT_FAVICON;
+      const icon = "./logo-192.png";
       const opts = {
         body: body || getDisplayInstName(),
         icon,
-        badge: CAMPUS_DEFAULT_FAVICON,
-        vibrate: [140, 70, 140],
-        tag: "campus-" + getActivePortalId() + "-" + Date.now(),
+        badge: "./favicon.png",
+        vibrate: [200, 100, 200],
+        silent: false,
+        renotify: true,
+        tag: "usmania-" + Date.now(),
         data: { url: refUrl || window.location.href }
       };
       try {
@@ -5281,7 +5727,6 @@
         badge.classList.toggle("hidden", unread.length === 0);
         badge.textContent = unread.length > 9 ? "9+" : fmtNum(unread.length);
       }
-      // Fire real OS notification for genuinely new items arrived after initial visit
       const pushedKey = "uz_notif_pushed_" + getActivePortalId();
       const lastPushedTs = Number(safeLSGet(pushedKey, "0") || "0");
       const newestTs = items[0]?.createdAt || 0;
@@ -5289,33 +5734,43 @@
         safeLSSet(pushedKey, String(newestTs || Date.now()));
         return;
       }
-      const fresh = items.filter((x) => (x.createdAt || 0) > lastPushedTs);
+      const myDakhilas = (_guardianProfile.students || []).map((s) => normalizeDigits(s.dakhila));
+      const fresh = items.filter((x) => {
+        if ((x.createdAt || 0) <= lastPushedTs) return false;
+        if (x.targetDakhila && myDakhilas.length && !myDakhilas.includes(normalizeDigits(x.targetDakhila))) return false;
+        return true;
+      });
       if (fresh.length > 0 && typeof Notification !== "undefined" && Notification.permission === "granted") {
         const top = fresh[0];
-        fireRealOsNotification(`${getDisplayInstName()} • ${top.title}`, top.body || "নতুন আপডেট প্রকাশিত হয়েছে", window.location.href);
+        fireRealOsNotification(`${getDisplayInstName()} • ${top.title}`, top.body || "", window.location.href);
         safeLSSet(pushedKey, String(newestTs));
       }
     }
 
     async function enableRealPhoneNotifications() {
       if (typeof Notification === "undefined") {
-        showToast("আপনার ব্রাউজার নোটিফিকেশন সাপোর্ট করে না");
+        showToast(t("pwa_notif_unsupported"));
         return;
       }
       try {
         const perm = await Notification.requestPermission();
         if (perm === "granted") {
           await registerCampusServiceWorker();
-          await fireRealOsNotification(getDisplayInstName(), "নোটিফিকেশন চালু হয়েছে — নতুন নোটিশ ও ফলাফল সরাসরি ফোনে পাবেন।");
-          showToast("ফোন নোটিফিকেশন চালু হয়েছে");
-          openNotificationCenterModal();
+          await obtainAndSaveFcmToken();
+          await fireRealOsNotification(getDisplayInstName(), t("pwa_notif_test_msg"));
+          showToast(t("pwa_notif_enabled_toast"));
+          renderPwaAppChrome();
         } else {
-          showToast("নোটিফিকেশন অনুমতি দেওয়া হয়নি — ব্রাউজার সেটিংস থেকে চালু করুন", 3500);
+          showToast(t("pwa_notif_denied"), 3200);
         }
-      } catch (e) { showToast("নোটিফিকেশন চালু করা যায়নি"); }
+      } catch (e) { showToast(t("pwa_notif_denied")); }
     }
 
     function openNotificationCenterModal() {
+      if (isStandaloneAppMode()) {
+        selectPwaNavTab("notifications");
+        return;
+      }
       const items = getPortalNotificationsList();
       const newestTs = items[0]?.createdAt || Date.now();
       safeLSSet(_notifSeenKey(), String(newestTs));
@@ -5325,17 +5780,14 @@
       openUniversalModal(`
         <div class="space-y-4 text-xs">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-base brand-text flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i><span>নোটিফিকেশন ও আপডেট</span></h3>
+            <h3 class="font-bold text-base brand-text flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i><span>${t("pwa_notifications")}</span></h3>
             <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
-          <div class="edu-subtle rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 border brand-border">
-            <div>
-              <p class="font-bold">${perm === 'granted' ? '✓ ফোনে নোটিফিকেশন চালু আছে' : 'ফোনে রিয়েল নোটিফিকেশন চালু করুন'}</p>
-              <p class="text-[11px] text-zinc-500 mt-0.5">${perm === 'granted' ? 'নতুন নোটিশ বা ফলাফল এলেই ফোনের স্ট্যাটাস বারে চলে আসবে।' : 'নতুন নোটিশ ও রেজাল্টের আপডেট সরাসরি ফোনে পান।'}</p>
-            </div>
+          <div class="edu-subtle rounded-2xl p-3.5 flex items-center justify-between gap-2 border brand-border">
+            <p class="font-bold">${perm === 'granted' ? t("pwa_notif_active") : t("pwa_enable_notif")}</p>
             ${perm === 'granted'
-              ? `<button type="button" onclick="fireRealOsNotification(getDisplayInstName(), 'টেস্ট নোটিফিকেশন সফলভাবে কাজ করছে!')" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">টেস্ট করুন</button>`
-              : `<button type="button" onclick="enableRealPhoneNotifications()" class="px-4 py-1.5 rounded-full brand-bg text-white font-bold cursor-pointer">চালু করুন</button>`}
+              ? `<button type="button" onclick="fireRealOsNotification(getDisplayInstName(), t('pwa_notif_test_msg'))" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">${t("pwa_test_notif")}</button>`
+              : `<button type="button" onclick="enableRealPhoneNotifications()" class="px-4 py-1.5 rounded-full brand-bg text-white font-bold cursor-pointer">${t("pwa_enable_notif")}</button>`}
           </div>
           <div class="space-y-2 max-h-[55vh] overflow-y-auto">
             ${items.map((it) => `
@@ -5349,10 +5801,37 @@
                   ${it.body ? `<p class="text-zinc-500 line-clamp-2 mt-0.5">${_escHtml(it.body)}</p>` : ''}
                 </div>
               </button>
-            `).join("") || `<p class="text-center text-zinc-500 py-8 edu-subtle rounded-2xl">এখনো কোনো নোটিফিকেশন নেই</p>`}
+            `).join("") || `<p class="text-center text-zinc-500 py-8 edu-subtle rounded-2xl">${t("pwa_no_notifications")}</p>`}
           </div>
         </div>
       `);
+    }
+
+    function _syncPwaTopBarState() {
+      const instDisp = getDisplayInstName();
+      const shortDisp = (currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : instDisp;
+      const isSub = _activePwaTab !== "home";
+
+      const backBtn = document.getElementById("pwa-top-back-btn");
+      const topTitle = document.getElementById("pwa-top-title");
+      const profileBtn = document.getElementById("pwa-top-profile-btn");
+
+      if (backBtn) {
+        backBtn.classList.toggle("hidden", !isSub);
+        backBtn.classList.toggle("flex", isSub);
+      }
+      if (topTitle) {
+        topTitle.textContent = shortDisp;
+        topTitle.className = isSub
+          ? "text-[13.5px] font-semibold tracking-tight truncate text-start min-w-0 cursor-pointer opacity-85"
+          : "text-[16px] font-bold tracking-tight truncate text-start min-w-0 cursor-pointer";
+      }
+      if (profileBtn) {
+        const avatar = _guardianProfile.photoURL || fbUser?.photoURL || "";
+        profileBtn.innerHTML = avatar
+          ? `<img src="${_escAttr(avatar)}" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`
+          : `<img src="./logo-192.png" alt="${_escAttr(t('acc_title'))}" class="w-full h-full rounded-full object-cover" />`;
+      }
     }
 
     function _syncPwaScreenView() {
@@ -5364,7 +5843,10 @@
         if (screenEl) { screenEl.classList.add("hidden"); screenEl.innerHTML = ""; }
         return;
       }
-      const screenTabs = ["notices", "routine", "result", "departments", "literature", "menu", "notifications"];
+
+      _syncPwaTopBarState();
+
+      const screenTabs = ["notices", "routine", "result", "departments", "literature", "menu", "notifications", "account"];
       if (!screenTabs.includes(_activePwaTab)) {
         rootEl.classList.remove("uz-pwa-screen-active");
         if (screenEl) { screenEl.classList.add("hidden"); screenEl.innerHTML = ""; }
@@ -5373,25 +5855,86 @@
       rootEl.classList.add("uz-pwa-screen-active");
       if (!screenEl) return;
 
-      const backHeader = `
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#1F1F24]">
-          <button type="button" onclick="selectPwaNavTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-bold cursor-pointer">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5 brand-text"></i>
-            <span>${t("nav_home")}</span>
-          </button>
-          <span class="text-xs text-zinc-500 font-semibold truncate">${_escHtml(getDisplayInstName())}</span>
-        </div>
-      `;
+      if (_activePwaTab === "account") {
+        const isSignedIn = Boolean(_guardianProfile.uid || fbUser);
+        const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+        const linked = _guardianProfile.students || [];
+        screenEl.innerHTML = `
+          <h2 class="uz-sec-heading text-xl font-bold">${t("acc_title")}</h2>
 
-      if (_activePwaTab === "notifications") {
+          <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
+            ${isSignedIn ? `
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-full overflow-hidden edu-subtle shrink-0 flex items-center justify-center">
+                    ${(_guardianProfile.photoURL || fbUser?.photoURL)
+                      ? `<img src="${_escAttr(_guardianProfile.photoURL || fbUser?.photoURL)}" alt="User" class="w-full h-full object-cover" />`
+                      : `<i data-lucide="user" class="w-5 h-5 brand-text"></i>`}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-bold text-sm truncate">${_escHtml(_guardianProfile.name || fbUser?.displayName || _guardianProfile.email || fbUser?.email || "")}</p>
+                    <p class="text-xs text-zinc-500 truncate">${_escHtml(_guardianProfile.email || fbUser?.email || "")}</p>
+                  </div>
+                </div>
+                <button type="button" onclick="signOutGuardianGoogle()" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-red-500/50 text-red-500 text-xs font-bold cursor-pointer shrink-0">${t("acc_logout")}</button>
+              </div>
+            ` : `
+              <button type="button" onclick="signInGuardianGoogle()" class="w-full py-3 px-4 rounded-2xl edu-subtle hover:border-[var(--brand)] flex items-center justify-center gap-2.5 text-sm font-bold transition-colors cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>${t("acc_login_google")}</span>
+              </button>
+            `}
+
+            <div class="pt-3 border-t border-zinc-200 dark:border-[#1F1F24] flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 brand-text"></i><span>${perm === 'granted' ? t("pwa_notif_active") : t("pwa_enable_notif")}</span></span>
+              ${perm === 'granted'
+                ? `<button type="button" onclick="fireRealOsNotification(getDisplayInstName(), t('pwa_notif_test_msg'))" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-bold cursor-pointer">${t("pwa_test_notif")}</button>`
+                : `<button type="button" onclick="enableRealPhoneNotifications()" class="px-4 py-1.5 rounded-full brand-bg text-white font-bold cursor-pointer">${t("pwa_enable_notif")}</button>`}
+            </div>
+          </div>
+
+          <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base brand-text">${t("acc_add_student")}</h3>
+            <form onsubmit="addLinkedStudentByDakhila(event)" class="space-y-2.5 text-sm">
+              <input id="acc-dakhila-input" type="text" required placeholder="${_escAttr(t('acc_dakhila_ph'))}" class="edu-input w-full px-3.5 py-2.5 rounded-2xl" />
+              <input id="acc-gphone-input" type="tel" required placeholder="${_escAttr(t('acc_guardian_phone_ph'))}" class="edu-input w-full px-3.5 py-2.5 rounded-2xl" />
+              <button id="acc-add-submit-btn" type="submit" class="w-full py-2.5 rounded-full brand-bg text-white font-bold text-sm shadow-md cursor-pointer">${t("acc_btn_add")}</button>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-bold text-base">${t("acc_linked_students")}</h3>
+            ${linked.map((st) => `
+              <div class="edu-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-0.5">
+                  <p class="font-bold text-sm truncate">${_escHtml(st.name)}</p>
+                  <p class="text-xs text-zinc-500 truncate">${_escHtml(st.className)} • ${localizeStudentIdLabel()}: ${fmtNum(st.dakhila)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openLinkedStudentResult('${_escAttr(st.dakhila)}', '${_escAttr(st.className)}')" class="px-3 py-1.5 rounded-full brand-soft brand-text text-xs font-bold cursor-pointer">${t("acc_check_result")}</button>
+                  <button type="button" onclick="removeLinkedStudent('${_escAttr(st.dakhila)}')" aria-label="${_escAttr(t('acc_btn_remove'))}" class="w-8 h-8 rounded-full edu-subtle text-red-500 flex items-center justify-center cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            `).join("") || `<p class="text-center text-zinc-500 py-8 edu-card rounded-3xl text-sm">${t("acc_no_students")}</p>`}
+          </div>
+        `;
+      } else if (_activePwaTab === "notifications") {
         const list = getPortalNotificationsList();
-        const latestId = list[0]?.id || "";
-        if (latestId) safeLSSet(_notifSeenKey(), latestId);
+        const newestTs = list[0]?.createdAt || Date.now();
+        safeLSSet(_notifSeenKey(), String(newestTs));
         const badge = document.getElementById("pwa-bell-badge");
         if (badge) badge.classList.add("hidden");
+        const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${currentLang === "en" ? "Notifications" : (currentLang === "ar" ? "الإشعارات" : "নোটিফিকেশন")}</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="uz-sec-heading text-xl font-bold">${t("pwa_notifications")}</h2>
+            ${perm !== 'granted' ? `<button type="button" onclick="enableRealPhoneNotifications()" class="px-3.5 py-1.5 rounded-full brand-bg text-white text-xs font-bold cursor-pointer">${t("pwa_enable_notif")}</button>` : ''}
+          </div>
           <div class="space-y-2.5 text-xs">
             ${list.map((it) => `
               <button type="button" onclick="${it.type === 'notice' && it.refId ? `openNoticePreview('${it.refId}')` : (it.type === 'result' ? `selectPwaNavTab('result')` : '')}" class="w-full text-start edu-card rounded-2xl p-4 hover:border-[var(--brand)] transition-colors flex items-start gap-3 cursor-pointer">
@@ -5404,14 +5947,13 @@
                   ${it.body ? `<p class="text-zinc-500 line-clamp-2 mt-1">${_escHtml(it.body)}</p>` : ''}
                 </div>
               </button>
-            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">এখনো কোনো নোটিফিকেশন নেই</p>`}
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">${t("pwa_no_notifications")}</p>`}
           </div>
         `;
       } else if (_activePwaTab === "notices") {
         const list = getActiveScheduledNotices();
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("notices")}</h2>
+          <h2 class="uz-sec-heading text-xl font-bold">${getSectionTitle("notices")}</h2>
           <div class="space-y-3">
             ${list.map((n) => `
               <div onclick="openNoticePreview('${n.id}')" class="edu-card rounded-2xl p-4 cursor-pointer hover:border-[var(--brand)] transition-all space-y-1.5">
@@ -5422,7 +5964,7 @@
                 <p class="font-bold text-sm leading-snug">${_escHtml(getItemText(n, "title"))}</p>
                 ${getItemText(n, "body") ? `<p class="text-xs text-zinc-500 line-clamp-2">${_escHtml(getItemText(n, "body"))}</p>` : ""}
               </div>
-            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো নোটিশ নেই</p>`}
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">${t("pwa_no_notices")}</p>`}
           </div>
         `;
       } else if (_activePwaTab === "routine") {
@@ -5430,20 +5972,19 @@
         const eList = state.examRoutine || [];
         const hList = state.holidays || [];
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${t("srv_routine")}</h2>
+          <h2 class="uz-sec-heading text-xl font-bold">${t("srv_routine")}</h2>
           <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
             <p class="font-bold text-sm brand-text">${t("class_routine")}</p>
             <div class="space-y-2 text-xs">
               ${rList.map((r) => `
                 <div class="edu-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
                   <div>
-                    <p class="font-bold">${_escHtml(getItemText(r, "subject"))} <span class="text-zinc-500 font-normal">• ${_escHtml(r.className || "")} (${fmtNum(r.day || "")})</span></p>
+                    <p class="font-bold">${_escHtml(getItemText(r, "subject"))} <span class="text-zinc-500 font-normal">• ${_escHtml(r.className || "")}${r.day ? ` • ${fmtNum(r.day)}` : ""}</span></p>
                     ${getItemText(r, "teacher") ? `<p class="text-zinc-500 mt-0.5">${_escHtml(getItemText(r, "teacher"))}</p>` : ""}
                   </div>
                   <span class="px-2.5 py-1 rounded-full brand-soft brand-text font-bold shrink-0">${fmtNum(r.time || "")}</span>
                 </div>
-              `).join("") || `<p class="text-zinc-500 text-center py-4">ক্লাস রুটিন যুক্ত করা হয়নি</p>`}
+              `).join("") || `<p class="text-zinc-500 text-center py-4">${t("pwa_no_routine")}</p>`}
             </div>
             ${eList.length ? `
               <div class="pt-3 border-t border-zinc-200 dark:border-[#1F1F24] space-y-2 text-xs">
@@ -5462,7 +6003,7 @@
                 ${hList.map((hl) => `
                   <div class="edu-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
                     <span class="font-bold">${_escHtml(getItemText(hl, "title"))}</span>
-                    <span class="text-zinc-500">${fmtNum(hl.date || "")} (${fmtNum(hl.days || "")})</span>
+                    <span class="text-zinc-500">${fmtNum(hl.date || "")}${hl.days ? ` • ${fmtNum(hl.days)}` : ""}</span>
                   </div>
                 `).join("")}
               </div>
@@ -5473,34 +6014,40 @@
         const resYears = [...new Set([...(state.resultIndex?.years || []), ...(state.results || []).map((r) => r.year).filter(Boolean)])];
         const resExams = [...new Set([...(state.resultIndex?.exams || []), ...(state.results || []).map((r) => r.examName).filter(Boolean), ...(state.examTypes || [])])];
         const resClasses = [...new Set([...(state.resultIndex?.classes || []), ...(state.results || []).map((r) => r.className).filter(Boolean), ...(state.classList || [])])];
+        const linked = _guardianProfile.students || [];
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${t("srv_result")}</h2>
+          <h2 class="uz-sec-heading text-xl font-bold">${t("srv_result")}</h2>
+          ${linked.length ? `
+            <div class="flex flex-wrap gap-2">
+              ${linked.map((st) => `
+                <button type="button" onclick="openLinkedStudentResult('${_escAttr(st.dakhila)}', '${_escAttr(st.className)}')" class="px-3.5 py-1.5 rounded-full brand-soft brand-text text-xs font-bold cursor-pointer">${_escHtml(st.name)} • ${fmtNum(st.dakhila)}</button>
+              `).join("")}
+            </div>
+          ` : ""}
           <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
-            <form onsubmit="searchGeneralResult(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-              <select id="res-search-year" class="edu-input px-3.5 py-2.5 rounded-2xl">
+            <form onsubmit="event.preventDefault(); searchStudentResult();" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              <select id="res-year" class="edu-input px-3.5 py-2.5 rounded-2xl">
                 <option value="">${t("all_years")}</option>
                 ${resYears.map((y) => `<option value="${_escAttr(y)}">${fmtNum(y)}</option>`).join("")}
               </select>
-              <select id="res-search-exam" class="edu-input px-3.5 py-2.5 rounded-2xl">
+              <select id="res-exam" class="edu-input px-3.5 py-2.5 rounded-2xl">
                 <option value="">${t("all_exams")}</option>
                 ${resExams.map((ex) => `<option value="${_escAttr(ex)}">${_escHtml(ex)}</option>`).join("")}
               </select>
-              <select id="res-search-class" class="edu-input px-3.5 py-2.5 rounded-2xl">
+              <select id="res-class" class="edu-input px-3.5 py-2.5 rounded-2xl">
                 <option value="">${t("all_classes")}</option>
                 ${resClasses.map((c) => `<option value="${_escAttr(c)}">${_escHtml(c)}</option>`).join("")}
               </select>
-              <input id="res-search-roll" required placeholder="${t("lbl_roll")} / ${localizeStudentIdLabel()} *" class="edu-input px-3.5 py-2.5 rounded-2xl" />
+              <input id="res-roll" required placeholder="${_escAttr(t('lbl_roll'))} / ${_escAttr(localizeStudentIdLabel())}" class="edu-input px-3.5 py-2.5 rounded-2xl" />
               <button type="submit" class="sm:col-span-2 py-3 rounded-full brand-bg text-white font-bold text-sm shadow-lg cursor-pointer">${t("btn_search")}</button>
             </form>
-            <div id="res-search-output" class="space-y-3"></div>
+            <div id="res-output" class="space-y-3"></div>
           </div>
         `;
       } else if (_activePwaTab === "departments") {
         const depts = state.departments || [];
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("departments")}</h2>
+          <h2 class="uz-sec-heading text-xl font-bold">${getSectionTitle("departments")}</h2>
           <div class="grid grid-cols-1 gap-4">
             ${depts.map((d, idx) => `
               <div onclick="openDepartmentSubpage(${idx})" class="edu-card rounded-3xl p-4 cursor-pointer hover:border-[var(--brand)] transition-all flex items-center justify-between gap-3">
@@ -5511,29 +6058,28 @@
                 </div>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
               </div>
-            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো বিভাগ নেই</p>`}
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">${t("pwa_no_depts")}</p>`}
           </div>
         `;
       } else if (_activePwaTab === "literature") {
         const lits = state.literature || [];
         screenEl.innerHTML = `
-          ${backHeader}
           <div class="flex items-center justify-between gap-2">
-            <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("literature")}</h2>
+            <h2 class="uz-sec-heading text-xl font-bold">${getSectionTitle("literature")}</h2>
             <button type="button" onclick="openAllLiteratureModal()" class="px-3.5 py-1.5 rounded-full edu-card text-xs font-bold cursor-pointer">${t("see_all_lit")}</button>
           </div>
           <div class="space-y-3">
             ${lits.map((it) => `
               <div onclick="openLiteratureReader('${it.id}')" class="edu-card rounded-3xl p-4 cursor-pointer hover:border-[var(--brand)] space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] text-zinc-500">
-                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(it, "category") || it.category || "সাহিত্য")}</span>
+                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(it, "category") || it.category || "")}</span>
                   <span>${fmtNum(it.date || "")}</span>
                 </div>
                 <h3 class="font-bold text-sm">${_escHtml(it.title)}</h3>
                 <p class="text-xs text-zinc-500 line-clamp-2">${_escHtml(it.body)}</p>
                 <p class="text-[11px] font-semibold brand-text">${_escHtml(getItemText(it, "author") || it.author || "")}</p>
               </div>
-            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো লেখা নেই</p>`}
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">${t("pwa_no_lit")}</p>`}
           </div>
         `;
       } else if (_activePwaTab === "menu") {
@@ -5542,11 +6088,13 @@
         const tel = normalizeDigits(state.phone).replace(/[^\d+]/g, "");
         const wa = formatBdWhatsAppNumber(state.whatsapp || state.phone);
         const availLangs = getAvailableLangs();
-        const tiles = [];
-        if (sm.boarding?.enabled) tiles.push({ icon: "utensils", label: getTVal("boardingTitle", sm.boarding.title || "আবাসিক ও বোর্ডিং"), fn: "openServiceModal('boarding')" });
-        if (isMad && sm.qa?.enabled) tiles.push({ icon: "message-circle-question", label: getTVal("qaTitle", sm.qa.title || "দারুল ইফতা"), fn: "openServiceModal('qa')" });
+        const tiles = [
+          { icon: "user-check", label: t("acc_title"), fn: "selectPwaNavTab('account')" }
+        ];
+        if (sm.boarding?.enabled) tiles.push({ icon: "utensils", label: getTVal("boardingTitle", sm.boarding.title || ""), fn: "openServiceModal('boarding')" });
+        if (isMad && sm.qa?.enabled) tiles.push({ icon: "message-circle-question", label: getTVal("qaTitle", sm.qa.title || ""), fn: "openServiceModal('qa')" });
         if (isMad) tiles.push({ icon: "calculator", label: t("srv_zakat"), fn: "openServiceModal('zakat')" });
-        if (sm.fund?.enabled) tiles.push({ icon: "landmark", label: getTVal("fundTitle", sm.fund.title || "অনুদান"), fn: "openServiceModal('fund')" });
+        if (sm.fund?.enabled) tiles.push({ icon: "landmark", label: getTVal("fundTitle", sm.fund.title || ""), fn: "openServiceModal('fund')" });
         tiles.push({ icon: "calendar-days", label: t("srv_calendar"), fn: "openServiceModal('calendar')" });
         if (state.admissionInfo?.enabled !== false) tiles.push({ icon: "clipboard-check", label: t("nav_admission"), fn: "selectPwaNavTab('home'); setTimeout(()=>document.getElementById('admission-info')?.scrollIntoView({behavior:'smooth'}),120)" });
         if (state.visibility.departments !== false && (state.departments || []).length) tiles.push({ icon: "layers", label: getSectionTitle("departments"), fn: "selectPwaNavTab('departments')" });
@@ -5557,8 +6105,7 @@
         if (state.feedbackConfig?.enabled !== false) tiles.push({ icon: "message-square-plus", label: t("srv_feedback"), fn: "openServiceModal('feedback')" });
 
         screenEl.innerHTML = `
-          ${backHeader}
-          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${t("menu")}</h2>
+          <h2 class="uz-sec-heading text-xl font-bold">${t("menu")}</h2>
           <div class="edu-card rounded-3xl p-4 space-y-3">
             <div class="grid grid-cols-2 gap-2">
               <button type="button" onclick="toggleTheme(); renderPwaAppChrome();" class="py-2.5 px-3 rounded-2xl edu-subtle hover:border-[var(--brand)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
@@ -5567,9 +6114,9 @@
                 <span class="hidden dark:inline">${t("theme_light")}</span>
                 <span class="inline dark:hidden">${t("theme_dark")}</span>
               </button>
-              <button type="button" onclick="openNotificationCenterModal()" class="py-2.5 px-3 rounded-2xl edu-subtle hover:border-[var(--brand)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <button type="button" onclick="selectPwaNavTab('notifications')" class="py-2.5 px-3 rounded-2xl edu-subtle hover:border-[var(--brand)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="bell" class="w-4 h-4 brand-text"></i>
-                <span>${currentLang === "en" ? "Notifications" : "নোটিফিকেশন"}</span>
+                <span>${t("pwa_notifications")}</span>
               </button>
             </div>
             ${availLangs.length > 1 ? `
@@ -5610,23 +6157,14 @@
         document.documentElement.classList.remove("uz-pwa-screen-active");
         return;
       }
-      const instDisp = getDisplayInstName();
-      const shortDisp = (currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : instDisp;
-      const topTitle = document.getElementById("pwa-top-title");
-      const topLogo = document.getElementById("pwa-top-logo");
-      if (topTitle) topTitle.textContent = shortDisp;
-      if (topLogo) {
-        topLogo.innerHTML = state.logo
-          ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-contain" />`
-          : `<i data-lucide="book-open" class="w-4 h-4 brand-text"></i>`;
-      }
+      syncThemeColorMeta();
+      _syncPwaTopBarState();
 
       const track = document.getElementById("pwa-bottom-pill-track");
       if (!track) return;
       const hasLit = state.visibility.literature !== false && (state.literature || []).length > 0;
       const hasDepts = state.visibility.departments !== false && (state.departments || []).length > 0;
 
-      // Exact 5 clean bottom tabs: Home • Routine • Result • Literature (or Dept/Notices fallback) • Menu
       const fourthTab = hasLit
         ? { id: "literature", icon: "book-open-text", label: t("nav_literature") }
         : (hasDepts
@@ -5635,20 +6173,20 @@
 
       const tabs = [
         { id: "home", icon: "home", label: t("nav_home") },
-        { id: "routine", icon: "calendar-clock", label: currentLang === "en" ? "Routine" : (currentLang === "ar" ? "الجدول" : "রুটিন") },
-        { id: "result", icon: "award", label: currentLang === "en" ? "Result" : (currentLang === "ar" ? "النتائج" : "রেজাল্ট") },
+        { id: "routine", icon: "calendar-clock", label: t("pwa_tab_routine") },
+        { id: "result", icon: "award", label: t("pwa_tab_result") },
         fourthTab,
         { id: "menu", icon: "layout-grid", label: t("menu") }
       ];
 
-      if (!tabs.some((x) => x.id === _activePwaTab) && _activePwaTab !== "notifications" && _activePwaTab !== "notices" && _activePwaTab !== "departments") {
-        _activePwaTab = "home";
-      }
+      const validAll = [...tabs.map((x) => x.id), "notifications", "notices", "departments", "account"];
+      if (!validAll.includes(_activePwaTab)) _activePwaTab = "home";
+
       track.innerHTML = tabs.map((tb) => {
         const act = tb.id === _activePwaTab;
         return `
-          <button type="button" data-pwa-tab="${tb.id}" onclick="selectPwaNavTab('${tb.id}', this)" class="uz-pwa-tab ${act ? 'active' : ''}" aria-label="${_escAttr(tb.label)}">
-            <i data-lucide="${tb.icon}" class="w-4 h-4 shrink-0"></i>
+          <button type="button" data-pwa-tab="${tb.id}" onclick="selectPwaNavTab('${tb.id}')" class="uz-pwa-tab ${act ? 'active' : ''}" aria-label="${_escAttr(tb.label)}">
+            <i data-lucide="${tb.icon}" class="w-[18px] h-[18px] shrink-0"></i>
             <span class="uz-pwa-tab-lbl">${_escHtml(tb.label)}</span>
           </button>
         `;
@@ -5657,18 +6195,15 @@
       checkAndNotifyIncomingUpdates();
     }
 
-    function selectPwaNavTab(tabId, btnEl) {
+    function selectPwaNavTab(tabId) {
       _activePwaTab = tabId;
       document.querySelectorAll("#pwa-bottom-pill-track .uz-pwa-tab").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-pwa-tab") === tabId);
       });
-      if (btnEl && btnEl.scrollIntoView) {
-        try { btnEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
-      }
       closeSubpageOverlay();
       closeUniversalModal();
       _syncPwaScreenView();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPwaPrompt = e; const btn = document.getElementById("pwa-install-btn"); if (btn) { btn.classList.remove("hidden"); btn.classList.add("flex"); } });
@@ -15678,7 +16213,7 @@
         const exIdx = state.results.findIndex((r) => normalizeDigits(r.roll) === normalizeDigits(entry.roll) && r.className === entry.className && r.examName === entry.examName && normalizeDigits(r.year || "") === normalizeDigits(entry.year || ""));
         if (exIdx >= 0) state.results[exIdx] = entry; else state.results.unshift(entry);
       }
-      pushPortalNotificationRecord("result", `${entry.examName} ফলাফল প্রকাশিত • ${entry.className}`, `${entry.year || ''} শিক্ষাবর্ষের ফলাফল এখন পোর্টালে দেখা যাচ্ছে।`, `${entry.examName}_${entry.className}`);
+      pushPortalNotificationRecord("result", `${entry.examName} ফলাফল প্রকাশিত • ${entry.className}`, `${entry.name ? entry.name + ' • ' : ''}${entry.year || ''} শিক্ষাবর্ষের ফলাফল প্রকাশিত হয়েছে।`, `${entry.examName}_${entry.className}_${entry.studentId || entry.roll}`, entry.studentId || "");
       logActivity(`ফলাফল সংরক্ষণ • ${entry.name}`); saveState(); renderAll(); renderAdminBody(); showToast("ফলাফল সংরক্ষিত হয়েছে");
     }
     function addClassSubjectBox(val = "", idxOverride = null) {
@@ -16620,8 +17155,11 @@
           sp.classList.remove("hidden");
           setTimeout(function () {
             sp.style.opacity = "0";
-            setTimeout(function () { sp.remove(); }, 500);
-          }, 650);
+            setTimeout(function () {
+              sp.remove();
+              if (typeof syncThemeColorMeta === "function") syncThemeColorMeta();
+            }, 320);
+          }, 520);
         }
       } catch (e) {}
     })();
