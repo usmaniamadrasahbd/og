@@ -1,4 +1,4 @@
-const CACHE_NAME = "usmania-madrasah-v5";
+const CACHE_NAME = "usmania-madrasah-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -79,6 +79,7 @@ self.addEventListener("push", (event) => {
       vibrate: [200, 100, 200],
       silent: false,
       renotify: true,
+      requireInteraction: true,
       tag,
       data: { url }
     })
@@ -87,12 +88,12 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = new URL((event.notification.data && event.notification.data.url) || "./", self.location.origin).href;
+  const targetUrl = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        if (client.url.startsWith(self.registration.scope) && "focus" in client) {
           client.postMessage({ type: "NOTIFICATION_CLICK", url: targetUrl });
           return client.focus();
         }
