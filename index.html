@@ -3793,10 +3793,11 @@
             await loadPrivateSecretsFromCloud();
             await syncGuardianProfileFromCloud(fbUser);
             initFcmForegroundListener();
-            if (sessionRole && URL_PORTAL_ID && state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) {
+            if (sessionRole && (URL_PORTAL_ID || CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) && state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) {
               loadAllSubcollectionsForAdmin(false);
             }
           }
+          if (sessionRole) renderAdminSubscriptionBanner();
           if (sessionRole === "master" && (activeAdminTab === "master" || activeAdminTab === "master_system")) renderAdminBody();
         });
         cloudConnected = true;
@@ -3856,8 +3857,19 @@
     function scheduleCloudPush() { clearTimeout(cloudSyncTimer); cloudSyncTimer = setTimeout(() => { pushStateToCloud(true); }, 900); }
 
     async function pushStateToCloud(silent = false) {
-      if (isSamplePreview || !fbDb || !cloudConnected) { if (!silent) showToast("ফায়ারবেস সংযুক্ত নয়"); return false; }
-      if (getCoreStateSizeKB() > 950) { showToast("মূল সাইটের ডেটা ৯৫০ KB ছাড়িয়েছে — বড় ছবি ড্রাইভে আপলোড করুন", 4000); return false; }
+      if (isSamplePreview || !fbDb || !cloudConnected) {
+        window._lastCloudError = "ফায়ারবেস ক্লাউড সংযুক্ত নয়";
+        if (sessionRole) renderAdminSubscriptionBanner();
+        if (!silent) showToast("ফায়ারবেস সংযুক্ত নয়");
+        return false;
+      }
+      const _coreKb = getCoreStateSizeKB();
+      if (_coreKb > 950) {
+        window._lastCloudError = `ডেটা সাইজ ${_coreKb} KB (সীমা ৯৫০ KB) — বড় ছবি নতুন করে আপলোড করুন`;
+        if (sessionRole) renderAdminSubscriptionBanner();
+        showToast("মূল সাইটের ডেটা ৯৫০ KB ছাড়িয়েছে — বড় ছবি Cloudinary-তে আপলোড করুন", 4500);
+        return false;
+      }
       try {
         const pid = getActivePortalId();
         const portalRef = fbDb.collection("campus_portals").doc(pid);
@@ -3910,14 +3922,22 @@
 
         await portalRef.set({ payload, updatedAt: nowTs, updatedByClient: syncClientId, updatedByEmail: fbUser?.email || state.adminEmail || "" });
         if (ops.length) await _commitFirestoreOps(ops);
+        window._lastCloudError = "";
         saveState(true);
+        if (sessionRole) renderAdminSubscriptionBanner();
         if (!silent) showToast("সমস্ত তথ্য ক্লাউডে সেভ হয়েছে");
         return true;
       } catch (err) {
-        const msg = /permission/i.test(String(err?.code || err?.message || ""))
-          ? "ক্লাউডে সেভের জন্য অনুমোদিত Google অ্যাকাউন্ট দিয়ে লগইন করুন"
-          : "ক্লাউড সিঙ্কে সমস্যা হয়েছে";
-        if (!silent) showToast(msg, 3800);
+        const rawErr = String(err?.code || err?.message || "");
+        const isPerm = /permission/i.test(rawErr);
+        const msg = isPerm
+          ? (fbUser?.email
+              ? `অনুমতি নেই: ${fbUser.email} ইমেইলটি Firestore Rules-এ যুক্ত নেই`
+              : "ক্লাউডে সেভ হয়নি — অনুমোদিত Google অ্যাকাউন্ট দিয়ে কানেক্ট করুন")
+          : `ক্লাউড সিঙ্ক ব্যর্থ (${rawErr.slice(0, 60) || "অজানা ত্রুটি"})`;
+        window._lastCloudError = msg;
+        if (sessionRole) renderAdminSubscriptionBanner();
+        if (!silent) showToast(msg, 4800);
         return false;
       }
     }
@@ -10319,7 +10339,7 @@
             const emHash = await sha256Hex(email);
             const masterEmailHash = CAMPUS_CLOUD_DEFAULTS.masterEmailHash || "";
             const savedEmail = (state.adminEmail || "").toLowerCase();
-            if (masterEmailHash && emHash === masterEmailHash) { sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email }; if (!URL_PORTAL_ID) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return; }
+            if (masterEmailHash && emHash === masterEmailHash) { sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email }; if (!URL_PORTAL_ID && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return; }
             if (!savedEmail) { state.adminEmail = email; saveState(); sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email }; closeAdminLogin(); openAdminPanel(); showToast("অ্যাডমিন জিমেইল সেট ও লগইন সফল হয়েছে"); return; }
             if (savedEmail && email === savedEmail) { sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email }; closeAdminLogin(); openAdminPanel(); return; }
             const mod = (state.moderators || []).find((m) => (m.email || "").toLowerCase() === email);
@@ -10375,7 +10395,7 @@
         const okMaster = (masterHash && inHash === masterHash) || (savedEm === em && savedPass && await verifyPasswordMatch(pass, savedPass));
         if (okMaster) {
           loginFailedCount = 0;
-          sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email: em }; if (!URL_PORTAL_ID) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return;
+          sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email: em }; if (!URL_PORTAL_ID && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return;
         }
       }
       if (!savedEm && em && pass.length >= 6) {
@@ -10410,7 +10430,7 @@
     }
 
     async function saveAndCloseAdminPanel() {
-      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) {
+      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) {
         await saveRootConfig(false);
         _closeAdminModalOnly();
         return;
@@ -10431,9 +10451,15 @@
         }
       }
       renderAll();
-      if (cloudConnected && fbDb && !isSamplePreview) await pushStateToCloud(true);
+      if (cloudConnected && fbDb && !isSamplePreview) {
+        const pushed = await pushStateToCloud(false);
+        if (!pushed) {
+          renderAdminSubscriptionBanner();
+          return;
+        }
+      }
       _closeAdminModalOnly();
-      showToast("সব তথ্য অনুবাদ ও সেভ হয়েছে");
+      showToast("সব তথ্য ক্লাউডে সেভ ও লাইভ হয়েছে");
     }
 
     function hasModPerm(permKey) {
@@ -10443,7 +10469,7 @@
     }
 
     function getAllowedAdminTabs() {
-      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) {
+      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) {
         return [
           { id: "master_portals", label: "প্রতিষ্ঠান তালিকা", short: "প্রতিষ্ঠান", icon: "building-2", allowed: true },
           { id: "master_cms", label: "মূল সাইট এডিট", short: "সাইট", icon: "layout-template", allowed: true },
@@ -10586,7 +10612,7 @@
       modal.classList.remove("hidden");
       if (wasHidden) _pushUiLayerHistory("admin");
       renderAdminTabs(); renderAdminBody();
-      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) { loadAllInstitutionsDirectory(true); }
+      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode) { loadAllInstitutionsDirectory(true); }
       else if (cloudConnected && !isSamplePreview) {
         syncCloudInboxToState(false);
         if (state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) loadAllSubcollectionsForAdmin(false);
@@ -10731,7 +10757,7 @@
           body.innerHTML = `
             <div class="space-y-4 text-sm">
               ${isSamplePreview ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-400 font-semibold">আপনি ডেমো স্যাম্পল মোডে আছেন — পরিবর্তন স্থায়ীভাবে সেভ হবে না।</div>` : ""}
-              ${sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview ? `
+              ${sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode ? `
                 <div id="master-mob-summary" class="grid grid-cols-3 gap-2 text-center text-xs">
                   <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">মোট প্রতিষ্ঠান</p><p class="text-base font-extrabold brand-text">${toBnDigits(_masterInstCache.length)}</p></div>
                   <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">অপেক্ষমাণ</p><p class="text-base font-extrabold">${toBnDigits(_masterInstCache.filter((r) => r.isPending).length)}</p></div>
@@ -12697,7 +12723,7 @@
       // TAB 8: MASTER CONTROL (SUPER ADMIN — CLEAN & SECURE, NO CLUTTER!)
       // =================================================================
       else if (sessionRole === "master" && ["master", "master_portals", "master_create", "master_cms", "master_system"].includes(activeAdminTab)) {
-        const isRootMaster = !URL_PORTAL_ID && !isSamplePreview;
+        const isRootMaster = !URL_PORTAL_ID && !isSamplePreview && !CAMPUS_CLOUD_DEFAULTS.standaloneQawmiMode;
         if (isRootMaster && activeAdminTab === "master_portals") {
           body.innerHTML = `
             <div class="space-y-4 text-xs">
@@ -14241,35 +14267,63 @@
       return { plan, expiresAt, daysLeft, isUrgent, isNotice, isWarning, isExpired, isLocked, label, contactNote: String(sub.contactNote || "").trim() };
     }
 
+    function connectGoogleAndPushNow() {
+      signInFirebaseGoogle(async () => {
+        const ok = await pushStateToCloud(false);
+        renderAdminSubscriptionBanner();
+        if (ok) showToast("সফলভাবে ক্লাউডে আপডেট হয়েছে — এখন অন্য ডিভাইসেও দেখাবে", 3800);
+      });
+    }
+
     function renderAdminSubscriptionBanner() {
       const box = document.getElementById("admin-sub-banner");
       if (!box) return;
       if (!sessionRole || isSamplePreview) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const parts = [];
+      if (cloudConnected && !fbUser) {
+        parts.push(`
+          <div class="rounded-2xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>সতর্কতা: Google লগইন ছাড়া তথ্য শুধু এই ব্রাউজারে সেভ থাকে (সবার ফোনে আপডেট হয় না)</span>
+            <button type="button" onclick="connectGoogleAndPushNow()" class="px-3.5 py-1.5 rounded-full bg-amber-500 text-black text-[11px] font-extrabold cursor-pointer shrink-0">Google কানেক্ট ও ক্লাউডে সেভ</button>
+          </div>
+        `);
+      } else if (window._lastCloudError) {
+        parts.push(`
+          <div class="rounded-2xl px-4 py-2.5 bg-rose-500/15 border border-rose-500/40 text-rose-500 dark:text-rose-400 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>${_escHtml(window._lastCloudError)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="pushStateToCloud(false)" class="px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold cursor-pointer">পুনরায় চেষ্টা</button>
+              <button type="button" onclick="connectGoogleAndPushNow()" class="px-3 py-1 rounded-full edu-subtle text-[11px] font-bold cursor-pointer">অন্য Google</button>
+            </div>
+          </div>
+        `);
+      }
       const st = getSubscriptionStatus();
-      if (!st.isWarning && !st.isExpired) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.classList.remove("hidden");
       if (st.isExpired) {
-        box.innerHTML = `
+        parts.push(`
           <div class="rounded-2xl px-4 py-2.5 bg-rose-500/15 border border-rose-500/40 text-rose-500 dark:text-rose-400 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
             <span>পোর্টালের মেয়াদ শেষ হয়েছে${st.expiresAt ? ` • ${fmtNum(st.expiresAt)}` : ''}${st.isLocked ? ' • সেভ সাময়িকভাবে বন্ধ' : ''}</span>
             ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
           </div>
-        `;
+        `);
       } else if (st.isUrgent) {
-        box.innerHTML = `
+        parts.push(`
           <div class="rounded-2xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
             <span>জরুরি রিমাইন্ডার • মেয়াদ আর ${toBnDigits(st.daysLeft)} দিন বাকি • ${fmtNum(st.expiresAt)}</span>
             ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
           </div>
-        `;
-      } else {
-        box.innerHTML = `
+        `);
+      } else if (st.isWarning) {
+        parts.push(`
           <div class="rounded-2xl px-4 py-2.5 brand-soft border brand-border brand-text text-xs font-bold flex flex-wrap items-center justify-between gap-2">
             <span>মেয়াদ রিমাইন্ডার • আর ${toBnDigits(st.daysLeft)} দিন বাকি • ${fmtNum(st.expiresAt)}</span>
             ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
           </div>
-        `;
+        `);
       }
+      if (!parts.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="space-y-2">${parts.join("")}</div>`;
     }
 
     function setLivePreviewImg(imgId, url) {
@@ -16851,5 +16905,6 @@
       }
     });
   </script>
+<!-- usmania-build: v10-cloud-sync -->
 </body>
 </html>
