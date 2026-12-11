@@ -5157,6 +5157,9 @@
       return d.length >= 10 ? d.slice(-10) : d;
     }
 
+    let _fcmRefreshing = false;
+    const _FCM_TOK_VER = "v2";
+
     async function syncGuardianProfileFromCloud(user) {
       if (!user || !user.uid) return;
       _guardianProfile.uid = user.uid;
@@ -5165,6 +5168,7 @@
       _guardianProfile.photoURL = user.photoURL || "";
       saveGuardianLocalCache();
 
+      let docMissingInCloud = false;
       if (fbDb && cloudConnected && !isSamplePreview) {
         try {
           const docRef = fbDb.collection("campus_portals").doc(getActivePortalId()).collection("subscribers").doc(user.uid);
@@ -5175,9 +5179,15 @@
             if (d.fcmToken && !_guardianProfile.fcmToken) _guardianProfile.fcmToken = d.fcmToken;
             saveGuardianLocalCache();
           } else {
+            docMissingInCloud = true;
+            _guardianProfile.fcmToken = "";
             await persistGuardianProfileToCloud();
           }
         } catch (e) {}
+      }
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        const needFresh = docMissingInCloud || safeLSGet("uz_fcm_tok_ver", "") !== _FCM_TOK_VER || !_guardianProfile.fcmToken;
+        await obtainAndSaveFcmToken(needFresh);
       }
       if (isStandaloneAppMode()) renderPwaAppChrome();
     }
@@ -5215,22 +5225,63 @@
       } catch (e) {}
     }
 
-    async function obtainAndSaveFcmToken() {
+    async function obtainAndSaveFcmToken(forceFresh = false) {
+      if (_fcmRefreshing) return _guardianProfile.fcmToken || "";
       const vapidKey = String(state?.fcmVapidKey || CAMPUS_CLOUD_DEFAULTS.fcmVapidKey || "").trim();
       if (!vapidKey || !fbApp || typeof firebase === "undefined" || !firebase.messaging) return "";
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return "";
+      _fcmRefreshing = true;
       try {
-        const reg = _swReg || (await registerCampusServiceWorker()) || (navigator.serviceWorker && await navigator.serviceWorker.ready.catch(() => null));
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+          for (const r of regs) {
+            const scriptUrl = r.active?.scriptURL || r.waiting?.scriptURL || r.installing?.scriptURL || "";
+            if (scriptUrl.includes("firebase-messaging-sw.js")) {
+              await r.unregister().catch(() => {});
+            }
+          }
+          _swReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => _swReg);
+        }
+        const reg = (navigator.serviceWorker && await navigator.serviceWorker.ready.catch(() => null)) || _swReg;
         const messaging = fbApp.messaging();
+
+        if (forceFresh) {
+          await messaging.deleteToken().catch(() => {});
+          if (reg && reg.pushManager) {
+            const oldSub = await reg.pushManager.getSubscription().catch(() => null);
+            if (oldSub) await oldSub.unsubscribe().catch(() => {});
+          }
+        }
+
         const token = await messaging.getToken({ vapidKey, serviceWorkerRegistration: reg || undefined });
         if (token) {
           _guardianProfile.fcmToken = token;
+          safeLSSet("uz_fcm_tok_ver", _FCM_TOK_VER);
           await persistGuardianProfileToCloud();
           initFcmForegroundListener();
           return token;
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn("FCM token error:", e);
+      } finally {
+        _fcmRefreshing = false;
+      }
       return "";
     }
+
+    (function scheduleAutoFcmSync() {
+      let tries = 0;
+      const timer = setInterval(async () => {
+        tries++;
+        if (tries > 20) { clearInterval(timer); return; }
+        if (!fbApp || !cloudConnected) return;
+        clearInterval(timer);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          const needFresh = safeLSGet("uz_fcm_tok_ver", "") !== _FCM_TOK_VER || !_guardianProfile.fcmToken;
+          await obtainAndSaveFcmToken(needFresh);
+        }
+      }, 600);
+    })();
 
     async function sendFcmPushViaWorker({ title, body, targetDakhila = "", url = "./" }) {
       const workerUrl = String(state?.fcmWorkerUrl || CAMPUS_CLOUD_DEFAULTS.fcmWorkerUrl || "").trim();
@@ -5470,7 +5521,7 @@
         const perm = await Notification.requestPermission();
         if (perm === "granted") {
           await registerCampusServiceWorker();
-          await obtainAndSaveFcmToken();
+          await obtainAndSaveFcmToken(true);
           await fireRealOsNotification(getDisplayInstName(), t("pwa_notif_test_msg"));
           showToast(t("pwa_notif_enabled_toast"));
           renderPwaAppChrome();
