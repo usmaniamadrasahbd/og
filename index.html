@@ -13552,22 +13552,28 @@
         setEditItemField(obj, "title", tt); if (!obj.title) obj.title = tt;
       } else if (kind === "dept") {
         const obj = state.departments[idx]; if (!obj) return;
-        const nm = document.getElementById("pe-name").value.trim(), cls = document.getElementById("pe-classes").value.trim(), ds = document.getElementById("pe-desc").value.trim();
-        const hn = document.getElementById("pe-hname").value.trim(), hm = document.getElementById("pe-hmsg").value.trim();
-        const an = document.getElementById("pe-aname").value.trim(), am = document.getElementById("pe-amsg").value.trim();
-        const adm = document.getElementById("pe-adm").value.trim();
-        const feats = (document.getElementById("pe-feats").value || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-        const faqs = parseFaqLines(document.getElementById("pe-faqs").value || "");
+        const nm = document.getElementById("pe-name")?.value.trim() || "";
+        const cls = document.getElementById("pe-classes")?.value.trim() || "";
+        const ds = document.getElementById("pe-desc")?.value.trim() || "";
+        const adm = document.getElementById("pe-adm")?.value.trim() || "";
+        const feats = (document.getElementById("pe-feats")?.value || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const faqs = parseFaqLines(document.getElementById("pe-faqs")?.value || "");
         obj.studentGender = document.getElementById("pe-gender")?.value || "";
-        if (document.getElementById("pe-hphone")) obj.headPhone = document.getElementById("pe-hphone").value.trim();
-        if (document.getElementById("pe-aphone")) obj.assistantPhone = document.getElementById("pe-aphone").value.trim();
         if ("cover" in _popupPhotos) obj.photo = _popupPhotos.cover;
-        if ("head" in _popupPhotos) obj.headPhoto = _popupPhotos.head;
-        if ("asst" in _popupPhotos) obj.assistantPhoto = _popupPhotos.asst;
         setEditItemField(obj, "name", nm); setEditItemField(obj, "classes", cls); setEditItemField(obj, "desc", ds);
-        setEditItemField(obj, "headName", hn); setEditItemField(obj, "headMessage", hm);
-        setEditItemField(obj, "assistantName", an); setEditItemField(obj, "assistantMessage", am);
         setEditItemField(obj, "admissionInfo", adm);
+        if (document.getElementById("pe-hname")) {
+          setEditItemField(obj, "headName", document.getElementById("pe-hname").value.trim());
+          setEditItemField(obj, "headMessage", document.getElementById("pe-hmsg")?.value.trim() || "");
+          if (document.getElementById("pe-hphone")) obj.headPhone = document.getElementById("pe-hphone").value.trim();
+          if ("head" in _popupPhotos) obj.headPhoto = _popupPhotos.head;
+        }
+        if (document.getElementById("pe-aname")) {
+          setEditItemField(obj, "assistantName", document.getElementById("pe-aname").value.trim());
+          setEditItemField(obj, "assistantMessage", document.getElementById("pe-amsg")?.value.trim() || "");
+          if (document.getElementById("pe-aphone")) obj.assistantPhone = document.getElementById("pe-aphone").value.trim();
+          if ("asst" in _popupPhotos) obj.assistantPhoto = _popupPhotos.asst;
+        }
         if (!obj.name) obj.name = nm;
         if (adminEditLang === "en") { obj.featuresEn = feats; obj.faqsEn = faqs; }
         else if (adminEditLang === "ar" && isMadrasahType(state.type)) { obj.featuresAr = feats; obj.faqsAr = faqs; }
