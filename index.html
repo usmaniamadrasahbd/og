@@ -1945,9 +1945,14 @@
         qa_empty: "কোনো প্রকাশিত উত্তর পাওয়া যায়নি",
         qa_anon: "নাম গোপন রাখুন",
         bd_meals: "খাবার তালিকা",
-        bd_fees: "আবাসিক বিবরণ",
-        bd_schedule: "ছুটি ও সাক্ষাৎ",
-        bd_rules: "নিয়মাবলি",
+        bd_fees: "বোর্ডিং ও খোরাকি",
+        bd_schedule: "বোর্ডিং সময়সূচি",
+        bd_rules: "বোর্ডিং নিয়মাবলি",
+        res_title: "আবাসিক (দারুল ইকামা)",
+        res_fees: "আবাসিক ফি ও বিবরণ",
+        res_schedule: "ছুটি ও অভিভাবক সাক্ষাৎ",
+        res_rules: "আবাসিক নিয়মাবলি",
+        lbl_khadem: "খাদেম ও স্টাফ",
         bd_day: "বার",
         bd_breakfast: "সকাল",
         bd_lunch: "দুপুর",
@@ -2126,9 +2131,14 @@
         qa_empty: "No published answers yet",
         qa_anon: "Keep my name private",
         bd_meals: "Meal Schedule",
-        bd_fees: "Boarding Details",
-        bd_schedule: "Leave & Visiting",
-        bd_rules: "Rules",
+        bd_fees: "Boarding & Meal Fees",
+        bd_schedule: "Meal Schedule & Notes",
+        bd_rules: "Boarding Rules",
+        res_title: "Residential (Darul Iqama)",
+        res_fees: "Residential & Hostel Details",
+        res_schedule: "Leave & Visiting Hours",
+        res_rules: "Residential Rules",
+        lbl_khadem: "Hostel Staff / Khadem",
         bd_day: "Day",
         bd_breakfast: "Breakfast",
         bd_lunch: "Lunch",
@@ -2307,9 +2317,14 @@
         qa_empty: "لا توجد إجابات منشورة بعد",
         qa_anon: "إخفاء الاسم",
         bd_meals: "جدول الطعام",
-        bd_fees: "تفاصيل السكن",
-        bd_schedule: "الإجازات والزيارة",
-        bd_rules: "القوانين",
+        bd_fees: "تفاصيل الطعام والرسوم",
+        bd_schedule: "مواعيد الطعام",
+        bd_rules: "قوانين الطعام",
+        res_title: "دار الإقامة (السكن الداخلي)",
+        res_fees: "تفاصيل السكن الداخلي",
+        res_schedule: "الإجازات ومواعيد الزيارة",
+        res_rules: "قوانين دار الإقامة",
+        lbl_khadem: "الخدم والموظفون",
         bd_day: "اليوم",
         bd_breakfast: "الإفطار",
         bd_lunch: "الغداء",
@@ -2488,9 +2503,14 @@
         qa_empty: "ابھی کوئی شائع شدہ جواب نہیں",
         qa_anon: "نام پوشیدہ رکھیں",
         bd_meals: "طعام کا جدول",
-        bd_fees: "اقامتی تفصیلات",
-        bd_schedule: "رخصت اور ملاقات",
-        bd_rules: "قواعد و ضوابط",
+        bd_fees: "بورڈنگ اور طعام تفصیلات",
+        bd_schedule: "طعام کے اوقات",
+        bd_rules: "بورڈنگ قواعد",
+        res_title: "دارالاقامہ (رہائش)",
+        res_fees: "اقامتی تفصیلات",
+        res_schedule: "رخصت اور ملاقات",
+        res_rules: "دارالاقامہ قواعد و ضوابط",
+        lbl_khadem: "خدام اور عملہ",
         bd_day: "دن",
         bd_breakfast: "ناشتہ",
         bd_lunch: "دوپہر",
@@ -2669,9 +2689,14 @@
         qa_empty: "कोई प्रकाशित उत्तर नहीं मिला",
         qa_anon: "नाम गोपनीय रखें",
         bd_meals: "भोजन तालिका",
-        bd_fees: "छात्रावास विवरण",
-        bd_schedule: "अवकाश व भेंट समय",
-        bd_rules: "नियमावली",
+        bd_fees: "बोर्डिंग व भोजन शुल्क",
+        bd_schedule: "भोजन समय-सारिणी",
+        bd_rules: "बोर्डिंग नियम",
+        res_title: "आवासीय (दारुल इक़ामा)",
+        res_fees: "आवासीय विवरण",
+        res_schedule: "अवकाश व अभिभावक भेंट",
+        res_rules: "आवासीय नियमावली",
+        lbl_khadem: "खादिम एवं स्टाफ",
         bd_day: "दिन",
         bd_breakfast: "सुबह",
         bd_lunch: "दोपहर",
@@ -2775,7 +2800,7 @@
     let _galleryInView = true, _galleryObserver = null;
     let _bulkModeKind = "", _bulkSelectedIndices = new Set();
     let _portalAnalyticsCache = { daily: 0, monthly: 0, total: 0, loaded: false };
-    let activeNoticeAdminTab = "notices", activeGalAdminTab = "photo", activeFaqAdminTab = "faq", activeRoutineAdminTab = "class", activeLitAdminTab = "posts", activeBoardingAdminTab = "meals", activeDeptAdminTab = "depts", activeDesignSubTab = "theme";
+    let activeNoticeAdminTab = "notices", activeGalAdminTab = "photo", activeFaqAdminTab = "faq", activeRoutineAdminTab = "class", activeLitAdminTab = "posts", activeBoardingAdminTab = "meals", activeResidentialAdminTab = "info", activeDeptAdminTab = "depts", activeDesignSubTab = "theme";
     let loginFailedCount = 0, loginLockUntil = 0;
     let selectedExamChip = "বার্ষিক";
 
@@ -2786,7 +2811,7 @@
     let fbApp = null, fbDb = null, fbAuth = null, fbUser = null, fbUnsubscribe = null, cloudSyncTimer = null, cloudConnected = false, cloudStatusMsg = "লোকাল মোড";
     const syncClientId = "cli_" + Math.random().toString(36).slice(2, 10);
 
-    let editingCookIdx = -1, editingDeptIdx = -1, editingTeacherIdx = -1, editingCommitteeIdx = -1, editingAchieverIdx = -1, editingReviewIdx = -1, editingGalleryIdx = -1, editingNoticeIdx = -1, editingRoutineIdx = -1, editingExamRoutineIdx = -1, editingHolidayIdx = -1, editingDownloadIdx = -1, editingFeatureIdx = -1, editingStudentIdx = -1, editingLitIdx = -1, editingResultIdx = -1;
+    let editingCookIdx = -1, editingResStaffIdx = -1, editingDeptIdx = -1, editingTeacherIdx = -1, editingCommitteeIdx = -1, editingAchieverIdx = -1, editingReviewIdx = -1, editingGalleryIdx = -1, editingNoticeIdx = -1, editingRoutineIdx = -1, editingExamRoutineIdx = -1, editingHolidayIdx = -1, editingDownloadIdx = -1, editingFeatureIdx = -1, editingStudentIdx = -1, editingLitIdx = -1, editingResultIdx = -1;
     let adminEditLang = "bn";
     let obEditLang = "bn";
 
@@ -2797,7 +2822,8 @@
       return {
         fund: m ? "অনুদান ও ব্যাংক তথ্য" : "কল্যাণ ও উন্নয়ন তহবিল",
         qa: "দারুল ইফতা",
-        boarding: m ? "খাবার তালিকা ও আবাসিক" : "খাবার তালিকা ও ছাত্রাবাস"
+        boarding: m ? "বোর্ডিং ও খাবার" : "খাবার ও মেস",
+        residential: m ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস"
       };
     }
 
@@ -2815,8 +2841,19 @@
           title: titles.boarding,
           headName: "", headPhone: "", headPhoto: "", headMessage: "", coverPhoto: "",
           assistantName: "", assistantPhone: "", assistantPhoto: "", assistantMessage: "",
+          leaders: [],
           cooks: [],
           meals: makeDefault7DayMeals(),
+          fees: [], schedule: "", rules: [], faqs: []
+        },
+        residential: {
+          enabled: false,
+          title: titles.residential,
+          desc: "",
+          headName: "", headPhone: "", headPhoto: "", headMessage: "", coverPhoto: "",
+          assistantName: "", assistantPhone: "", assistantPhoto: "", assistantMessage: "",
+          leaders: [],
+          staff: [],
           fees: [], schedule: "", rules: [], faqs: []
         },
         countdown: { enabled: false, soundEnabled: true, events: [] }
@@ -3070,6 +3107,11 @@
         }
       }
       if (!Array.isArray(s.specialModules.boarding.faqs)) s.specialModules.boarding.faqs = [];
+      if (!s.specialModules.residential) s.specialModules.residential = createEmptySpecialModules(s.type || "school").residential;
+      if (!Array.isArray(s.specialModules.residential.staff)) s.specialModules.residential.staff = [];
+      if (!Array.isArray(s.specialModules.residential.fees)) s.specialModules.residential.fees = [];
+      if (!Array.isArray(s.specialModules.residential.rules)) s.specialModules.residential.rules = [];
+      if (!Array.isArray(s.specialModules.residential.faqs)) s.specialModules.residential.faqs = [];
       if (!s.approvalStatus) s.approvalStatus = "approved";
       if (!s.createdAt) s.createdAt = 0;
       s.subCollectionMode = Boolean(raw?.subCollectionMode);
@@ -3100,7 +3142,8 @@
         }
       };
       const _isM = isMadrasahType(s.type);
-      _migrateLeaders(s.specialModules.boarding, _isM ? "বোর্ডিং জিম্মাদার" : "হোস্টেল সুপার", _isM ? "সহকারী জিম্মাদার" : "সহকারী সুপার");
+      _migrateLeaders(s.specialModules.boarding, _isM ? "বোর্ডিং জিম্মাদার" : "মেস তত্ত্বাবধায়ক", _isM ? "সহকারী জিম্মাদার" : "সহকারী তত্ত্বাবধায়ক");
+      _migrateLeaders(s.specialModules.residential, _isM ? "নাজেমে দারুল ইকামা" : "হোস্টেল সুপার", _isM ? "সহকারী নাজেম" : "সহকারী সুপার");
       _migrateLeaders(s.literatureCouncil, _isM ? "সাহিত্য জিম্মাদার" : "আহ্বায়ক", _isM ? "সহকারী জিম্মাদার" : "সহকারী আহ্বায়ক");
       (s.departments || []).forEach((d) => _migrateLeaders(d, _isM ? "বিভাগীয় জিম্মাদার" : "বিভাগীয় প্রধান", _isM ? "সহকারী জিম্মাদার" : "সহকারী প্রধান"));
       if (!Array.isArray(s.specialModules.boarding.meals) || !s.specialModules.boarding.meals.length) s.specialModules.boarding.meals = makeDefault7DayMeals();
@@ -5762,7 +5805,8 @@
         const tiles = [
           { icon: "user-check", label: t("acc_title"), fn: "selectPwaNavTab('account')" }
         ];
-        if (sm.boarding?.enabled) tiles.push({ icon: "utensils", label: getTVal("boardingTitle", sm.boarding.title || ""), fn: "openServiceModal('boarding')" });
+        if (sm.boarding?.enabled) tiles.push({ icon: "utensils", label: getTVal("boardingTitle", sm.boarding.title || "বোর্ডিং ও খাবার"), fn: "openServiceModal('boarding')" });
+        if (sm.residential?.enabled) tiles.push({ icon: "bed-double", label: getTVal("residentialTitle", sm.residential.title || t("res_title")), fn: "openServiceModal('residential')" });
         if (isMad && sm.qa?.enabled) tiles.push({ icon: "message-circle-question", label: getTVal("qaTitle", sm.qa.title || ""), fn: "openServiceModal('qa')" });
         if (isMad) tiles.push({ icon: "calculator", label: t("srv_zakat"), fn: "openServiceModal('zakat')" });
         if (sm.fund?.enabled) tiles.push({ icon: "landmark", label: getTVal("fundTitle", sm.fund.title || ""), fn: "openServiceModal('fund')" });
@@ -7730,9 +7774,19 @@
           span: "",
           icon: "utensils",
           tag: t("bd_meals"),
-          title: getTVal("boardingTitle", sm.boarding.title || "খাবার তালিকা"),
+          title: getTVal("boardingTitle", sm.boarding.title || "বোর্ডিং ও খাবার"),
           sub: t("details_btn"),
           onclick: `openServiceModal('boarding')`
+        });
+      }
+      if (sm.residential?.enabled) {
+        tiles.push({
+          span: "",
+          icon: "bed-double",
+          tag: t("res_title"),
+          title: getTVal("residentialTitle", sm.residential.title || t("res_title")),
+          sub: t("details_btn"),
+          onclick: `openServiceModal('residential')`
         });
       }
       if (isMadrasahType(state.type) && sm.qa?.enabled) {
@@ -9372,7 +9426,8 @@
 
       const items = [];
       items.push({ key: "calendar", icon: "calendar-days", title: t("srv_calendar") });
-      if (sm.boarding?.enabled) items.push({ key: "boarding", icon: "utensils", title: getTVal("boardingTitle", sm.boarding.title || "খাবার তালিকা ও আবাসিক") });
+      if (sm.boarding?.enabled) items.push({ key: "boarding", icon: "utensils", title: getTVal("boardingTitle", sm.boarding.title || "বোর্ডিং ও খাবার") });
+      if (sm.residential?.enabled) items.push({ key: "residential", icon: "bed-double", title: getTVal("residentialTitle", sm.residential.title || t("res_title")) });
       if (isMadrasahType(state.type) && sm.qa?.enabled) items.push({ key: "qa", icon: "message-circle-question", title: getTVal("qaTitle", sm.qa.title || "দারুল ইফতা") });
       if (isMadrasahType(state.type)) items.push({ key: "zakat", icon: "calculator", title: t("srv_zakat") });
       if (sm.fund?.enabled) items.push({ key: "fund", icon: "landmark", title: getTVal("fundTitle", sm.fund.title || "অনুদান ও ব্যাংক তথ্য") });
@@ -9514,6 +9569,7 @@
       else if (service === "fund") renderFundModal();
       else if (service === "qa") renderQaModal();
       else if (service === "boarding") renderBoardingModal();
+      else if (service === "residential") renderResidentialModal();
       else if (service === "calendar") openCalendarSubpage();
       else if (service === "zakat") openZakatSubpage();
       else if (service === "alumni") renderAlumniModal();
@@ -9756,22 +9812,24 @@
 
     function renderBoardingModal() {
       const b = state.specialModules.boarding;
-      const bTitle = getTVal("boardingTitle", b.title || "খাবার তালিকা ও আবাসিক");
-      const bHead = getTVal("boardingHead", b.headName);
+      const bTitle = getTVal("boardingTitle", b.title || "বোর্ডিং ও খাবার");
+      const primaryLeader = (Array.isArray(b.leaders) && b.leaders[0]) ? b.leaders[0] : null;
+      const bHead = primaryLeader ? (getItemText(primaryLeader, "name") || primaryLeader.name || "") : getTVal("boardingHead", b.headName);
+      const bHeadPhone = (primaryLeader && primaryLeader.phone) ? primaryLeader.phone : (b.headPhone || "");
       const bHeadMsg = getTVal("boardingHeadMsg", b.headMessage);
       const bAsst = getTVal("boardingAsst", b.assistantName);
       const bAsstMsg = getTVal("boardingAsstMsg", b.assistantMessage);
       const bSched = getTVal("boardingSchedule", b.schedule);
       const cooks = Array.isArray(b.cooks) ? b.cooks.filter((c) => c && (c.name || c.nameEn || c.nameAr)) : [];
-      const hTel = normalizeDigits(b.headPhone).replace(/[^\d+]/g, "");
+      const hTel = normalizeDigits(bHeadPhone).replace(/[^\d+]/g, "");
       const aTel = normalizeDigits(b.assistantPhone).replace(/[^\d+]/g, "");
       const activeMeals = (b.meals || []).filter((m) => m.breakfast || m.morningSnack || m.lunch || m.snack || m.dinner);
       const hasMorningSnack = activeMeals.some((m) => String(getItemText(m, "morningSnack") || "").trim());
       const hasAfternoonSnack = activeMeals.some((m) => String(getItemText(m, "snack") || "").trim());
 
-      const bWa = formatBdWhatsAppNumber(b.headPhone || state.whatsapp || state.phone);
+      const bWa = formatBdWhatsAppNumber(bHeadPhone || state.whatsapp || state.phone);
       const bdChips = [
-        bHead ? { icon: "user-check", text: `${isMadrasahType(state.type) ? t("lbl_dept_head") : (currentLang === "en" ? "Hostel Superintendent" : "হোস্টেল সুপার")}: ${bHead}` } : null,
+        bHead ? { icon: "user-check", text: `${(primaryLeader && (getItemText(primaryLeader, "role") || primaryLeader.role)) || (isMadrasahType(state.type) ? "বোর্ডিং জিম্মাদার" : "মেস তত্ত্বাবধায়ক")}: ${bHead}` } : null,
         { icon: "building-2", text: getDisplayInstName() }
       ];
       const bdStats = [
@@ -9781,7 +9839,7 @@
         (b.rules || []).length ? { val: fmtNum(b.rules.length), label: t("bd_rules") } : null
       ].filter(Boolean);
       const bdActions = `
-        ${b.headPhone ? `<a href="tel:${hTel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
+        ${bHeadPhone ? `<a href="tel:${hTel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
         ${bWa ? `<a href="https://wa.me/${bWa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-semibold"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i><span>${t("lbl_whatsapp")}</span></a>` : ""}
       `;
 
@@ -9873,6 +9931,99 @@
           <div class="edu-card rounded-3xl p-5 space-y-3">
             <h3 class="font-bold text-base brand-text">${t("bd_rules")}</h3>
             <div class="space-y-2">${b.rules.map((r, i) => `<div class="edu-subtle rounded-2xl p-3 flex gap-2.5 text-xs sm:text-sm"><span class="w-6 h-6 rounded-full brand-soft brand-text text-xs font-bold flex items-center justify-center shrink-0">${fmtNum(i + 1)}</span><span>${typeof r === "object" ? getItemText(r, "text") : r}</span></div>`).join("")}</div>
+          </div>
+        ` : ""}
+      `);
+    }
+
+    function renderResidentialModal() {
+      const r = state.specialModules.residential || createEmptySpecialModules(state.type).residential;
+      const isMad = isMadrasahType(state.type);
+      const rTitle = getTVal("residentialTitle", r.title || t("res_title"));
+      const rDesc = getTVal("residentialDesc", r.desc || "");
+      const primaryLeader = (Array.isArray(r.leaders) && r.leaders[0]) ? r.leaders[0] : null;
+      const rHead = primaryLeader ? (getItemText(primaryLeader, "name") || primaryLeader.name || "") : getTVal("residentialHead", r.headName);
+      const rHeadPhone = (primaryLeader && primaryLeader.phone) ? primaryLeader.phone : (r.headPhone || "");
+      const rHeadMsg = getTVal("residentialHeadMsg", r.headMessage);
+      const rAsst = getTVal("residentialAsst", r.assistantName);
+      const rAsstMsg = getTVal("residentialAsstMsg", r.assistantMessage);
+      const rSched = getTVal("residentialSchedule", r.schedule);
+      const staffList = Array.isArray(r.staff) ? r.staff.filter((c) => c && (c.name || c.nameEn || c.nameAr)) : [];
+      const hTel = normalizeDigits(rHeadPhone).replace(/[^\d+]/g, "");
+      const rWa = formatBdWhatsAppNumber(rHeadPhone || state.whatsapp || state.phone);
+
+      const resChips = [
+        rHead ? { icon: "user-check", text: `${(primaryLeader && (getItemText(primaryLeader, "role") || primaryLeader.role)) || (isMad ? "নাজেমে দারুল ইকামা" : "হোস্টেল সুপার")}: ${rHead}` } : null,
+        { icon: "building-2", text: getDisplayInstName() }
+      ];
+      const leadersCount = (r.leaders && r.leaders.length) ? r.leaders.length : ((rHead ? 1 : 0) + (rAsst ? 1 : 0));
+      const resStats = [
+        leadersCount ? { val: fmtNum(leadersCount), label: isMad ? "দায়িত্বশীল" : "তত্ত্বাবধায়ক" } : null,
+        staffList.length ? { val: fmtNum(staffList.length), label: t("lbl_khadem") } : null,
+        (r.fees || []).length ? { val: fmtNum(r.fees.length), label: t("res_fees") } : null,
+        (r.rules || []).length ? { val: fmtNum(r.rules.length), label: t("res_rules") } : null
+      ].filter(Boolean);
+      const resActions = `
+        ${rHeadPhone ? `<a href="tel:${hTel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
+        ${rWa ? `<a href="https://wa.me/${rWa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-semibold"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i><span>${t("lbl_whatsapp")}</span></a>` : ""}
+      `;
+
+      openSubpageOverlay(rTitle, `
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="bed-double" class="w-3.5 h-3.5"></i><span>${rTitle}</span>`,
+          title: `${getDisplayInstName()} • ${rTitle}`,
+          desc: rDesc || (rSched ? `${t("res_schedule")}: ${rSched}` : ""),
+          coverPhoto: r.coverPhoto || "",
+          chips: resChips,
+          stats: resStats,
+          actionsHtml: resActions,
+          faqs: r.faqs
+        })}
+
+        ${renderSubpageLeadersSectionHtml(r.leaders && r.leaders.length ? r.leaders : [
+          ...(rHead || rHeadMsg ? [{ role: isMad ? "নাজেমে দারুল ইকামা" : "হোস্টেল সুপার", name: rHead, phone: r.headPhone, photo: r.headPhoto, message: rHeadMsg }] : []),
+          ...(rAsst || rAsstMsg ? [{ role: t("lbl_assistant"), name: rAsst, phone: r.assistantPhone, photo: r.assistantPhoto, message: rAsstMsg }] : [])
+        ], isMad ? "দারুল ইকামা দায়িত্বশীল" : "ছাত্রাবাস সুপার ও সহকারী")}
+
+        ${staffList.length ? `
+          <div class="space-y-3">
+            <h2 class="uz-sec-heading text-xl font-bold">${t("lbl_khadem")}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${staffList.map((st) => {
+                const sTel = normalizeDigits(st.phone).replace(/[^\d+]/g, "");
+                return `
+                <div class="edu-card rounded-3xl p-4 flex items-center gap-3.5">
+                  <img src="${st.photo || getSmartAvatar('male')}" alt="${_escAttr(getItemText(st, 'name'))}" class="w-14 h-14 rounded-2xl object-cover shrink-0 edu-subtle" />
+                  <div class="min-w-0 text-xs space-y-0.5">
+                    <span class="brand-text font-bold">${_escHtml(getItemText(st, "role") || "খাদেম")}</span>
+                    <p class="font-bold text-sm truncate">${_escHtml(getItemText(st, "name"))}</p>
+                    ${st.phone ? `<a href="tel:${sTel}" class="text-zinc-500 hover:text-[var(--brand)] block">${fmtNum(st.phone)}</a>` : ""}
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${(r.fees || []).length ? `
+            <div class="edu-card rounded-3xl p-5 space-y-3">
+              <h3 class="font-bold text-base brand-text">${t("res_fees")}</h3>
+              <div class="space-y-2">${r.fees.map((f) => `<div class="edu-subtle rounded-2xl p-3 flex justify-between gap-2 text-xs sm:text-sm"><span>${_escHtml(getItemText(f, "title"))}</span><strong class="brand-text shrink-0">${_escHtml(getItemText(f, "amount"))}</strong></div>`).join("")}</div>
+            </div>
+          ` : ""}
+          ${rSched ? `
+            <div class="edu-card rounded-3xl p-5 space-y-2">
+              <h3 class="font-bold text-base brand-text">${t("res_schedule")}</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">${_escHtml(rSched)}</p>
+            </div>
+          ` : ""}
+        </div>
+
+        ${(r.rules || []).length ? `
+          <div class="edu-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-bold text-base brand-text">${t("res_rules")}</h3>
+            <div class="space-y-2">${r.rules.map((rl, i) => `<div class="edu-subtle rounded-2xl p-3 flex gap-2.5 text-xs sm:text-sm"><span class="w-6 h-6 rounded-full brand-soft brand-text text-xs font-bold flex items-center justify-center shrink-0">${fmtNum(i + 1)}</span><span>${_escHtml(typeof rl === "object" ? getItemText(rl, "text") : rl)}</span></div>`).join("")}</div>
           </div>
         ` : ""}
       `);
@@ -10516,7 +10667,8 @@
         const arr = [["feedback", "পরামর্শ ও অভিযোগ", "inbox"]];
         if (isMad) arr.push(["qa", "দারুল ইফতা", "message-circle-question"]);
         arr.push(["alumni", "প্রাক্তন শিক্ষার্থী", "graduation-cap"]);
-        arr.push(["boarding", isMad ? "বোর্ডিং ও খাবার" : "ছাত্রাবাস ও খাবার", "utensils"]);
+        arr.push(["boarding", isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", "utensils"]);
+        arr.push(["residential", isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", "bed-double"]);
         arr.push(["fund", "অনুদান ও ব্যাংক", "landmark"]);
         arr.push(["calendar", "কাউন্টডাউন ঘড়ি", "timer"]);
         return arr;
@@ -12097,7 +12249,8 @@
           { k: "feedback", lbl: "অভিযোগ ইনবক্স", show: true },
           { k: "qa", lbl: "দারুল ইফতা", show: isMad },
           { k: "alumni", lbl: "প্রাক্তন আবেদন", show: true },
-          { k: "boarding", lbl: isMad ? "বোর্ডিং ও খাবার" : "ছাত্রাবাস ও খাবার", show: true },
+          { k: "boarding", lbl: isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", show: true },
+          { k: "residential", lbl: isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", show: true },
           { k: "fund", lbl: "অনুদান ও ব্যাংক", show: true },
           { k: "calendar", lbl: "কাউন্টডাউন ঘড়ি", show: true }
         ].filter((x) => x.show).map((x) => [x.k, x.lbl]);
@@ -12217,7 +12370,7 @@
               ${activeBoardingAdminTab === "rules" ? `
                 <div class="space-y-4 text-xs">
                   <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
-                    <h4 class="font-bold brand-text">${isMad ? "আবাসিক খোরাকি ও বিবরণ" : "হোস্টেল ফি ও বিবরণ"}</h4>
+                    <h4 class="font-bold brand-text">${isMad ? "বোর্ডিং খোরাকি ও লিল্লাহ বিবরণ" : "খাবার ও মেস ফি বিবরণ"}</h4>
                     <form onsubmit="addBoardingFee(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <input id="bf-title" dir="${editDir}" required placeholder="খাতের নাম *" class="edu-input px-3 py-2 rounded-xl" />
                       <input id="bf-amount" dir="${editDir}" required placeholder="পরিমাণ • যেমন ২,৫০০ টাকা *" class="edu-input px-3 py-2 rounded-xl" />
@@ -12226,16 +12379,115 @@
                     ${(sm.boarding.fees || []).map((f, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between"><span>${f.title} • <strong class="brand-text">${f.amount}</strong></span><button type="button" onclick="state.specialModules.boarding.fees.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}
                   </div>
                   <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
-                    <h4 class="font-bold brand-text">আবাসিক নিয়মাবলি ও সাক্ষাৎ সময়</h4>
+                    <h4 class="font-bold brand-text">বোর্ডিং ও খাবারের নিয়মাবলি</h4>
                     <form onsubmit="addBoardingRule(event)" class="flex gap-2">
                       <input id="br-text" dir="${editDir}" required placeholder="নতুন নিয়ম লিখুন *" class="edu-input flex-1 px-3 py-2 rounded-xl" />
                       <button type="submit" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">যুক্ত</button>
                     </form>
                     ${(sm.boarding.rules || []).map((r, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between gap-2"><span>${toBnDigits(i + 1)}. ${typeof r === "object" ? (getEditItemField(r, "text") || r.text) : r}</span><button type="button" onclick="state.specialModules.boarding.rules.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}
-                    <textarea dir="${editDir}" rows="2" oninput="setAdminFieldVal('boardingSchedule', this.value, (v)=>{ state.specialModules.boarding.schedule=v; })" placeholder="ছুটি ও অভিভাবক সাক্ষাতের সময়সূচি" class="edu-input w-full px-3 py-2 rounded-xl mt-2">${getAdminFieldVal('boardingSchedule', sm.boarding.schedule)}</textarea>
+                    <textarea dir="${editDir}" rows="2" oninput="setAdminFieldVal('boardingSchedule', this.value, (v)=>{ state.specialModules.boarding.schedule=v; })" placeholder="বোর্ডিং ও খাবারের সময়সূচি (ঐচ্ছিক)" class="edu-input w-full px-3 py-2 rounded-xl mt-2">${getAdminFieldVal('boardingSchedule', sm.boarding.schedule)}</textarea>
                   </div>
                 </div>
               ` : ""}
+            ` : ""}
+
+            ${activeSpecialSubTab === "residential" ? `
+              ${renderAdminLangSwitcherBar()}
+              ${(() => {
+                const resMod = sm.residential || (state.specialModules.residential = createEmptySpecialModules(state.type).residential);
+                return `
+              <div class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center text-xs">
+                <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${resMod.enabled ? 'checked' : ''} onchange="state.specialModules.residential.enabled=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>${isMad ? "আবাসিক (দারুল ইকামা) চালু" : "আবাসিক ও ছাত্রাবাস চালু"}</span></label>
+                <input dir="${editDir}" value="${String(getAdminFieldVal('residentialTitle', resMod.title)).replace(/"/g, '&quot;')}" oninput="setAdminFieldVal('residentialTitle', this.value, (v)=>{ state.specialModules.residential.title=v; })" placeholder="আবাসিক শিরোনাম" class="edu-input px-3 py-2 rounded-xl" />
+              </div>
+
+              ${renderInnerToggle([["info", "সাব-হিরো ও তথ্য"], ["leaders", isMad ? "দায়িত্বশীল (দারুল ইকামা)" : "সুপার ও সহকারী"], ["staff", isMad ? "খাদেম ও স্টাফ" : "হোস্টেল স্টাফ"], ["rules", "বিবরণ, ছুটি ও নিয়ম"]], activeResidentialAdminTab, "activeResidentialAdminTab")}
+
+              ${activeResidentialAdminTab === "info" ? `
+                <div class="space-y-4 text-xs">
+                  <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                    <h4 class="font-bold text-sm brand-text">${isMad ? "আবাসিক (দারুল ইকামা) সাব-হিরো ও কভার" : "ছাত্রাবাস সাব-হিরো ও কভার"}</h4>
+                    <div class="flex flex-wrap items-center gap-3">
+                      ${resMod.coverPhoto ? `<img src="${resMod.coverPhoto}" class="w-28 h-16 rounded-xl object-cover edu-card shrink-0" />` : ""}
+                      <label class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সাব-হিরো কভার ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 800, (u)=>{ state.specialModules.residential.coverPhoto=u; saveState(); renderAdminBody(); showToast('আবাসিক কভার ছবি সেভ হয়েছে'); })" /></label>
+                      ${resMod.coverPhoto ? `<button type="button" onclick="state.specialModules.residential.coverPhoto=''; saveState(); renderAdminBody();" class="px-3 py-2 rounded-full edu-card text-red-500 cursor-pointer">কভার মুছুন</button>` : ""}
+                    </div>
+                    <textarea dir="${editDir}" rows="2" oninput="setAdminFieldVal('residentialDesc', this.value, (v)=>{ state.specialModules.residential.desc=v; })" placeholder="ছাত্রাবাস বা দারুল ইকামা সম্পর্কে সংক্ষিপ্ত পরিচিতি" class="edu-input w-full px-3.5 py-2.5 rounded-xl">${_escHtml(getAdminFieldVal('residentialDesc', resMod.desc || ''))}</textarea>
+                  </div>
+                  <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-2.5">
+                    <h4 class="font-bold text-sm brand-text">আবাসিক প্রশ্নোত্তর</h4>
+                    <textarea rows="3" onchange="state.specialModules.residential.faqs=parseFaqLines(this.value); saveState();" placeholder="প্রতি লাইনে লিখুন: প্রশ্ন | উত্তর" class="edu-input w-full px-3.5 py-2.5 rounded-xl">${(resMod.faqs || []).map((f)=>f.q+' | '+f.a).join('\n')}</textarea>
+                  </div>
+                </div>
+              ` : ""}
+
+              ${activeResidentialAdminTab === "leaders" ? renderScopeLeadersManagerHtml("residential", -1, isMad) : ""}
+
+              ${activeResidentialAdminTab === "staff" ? `
+                ${(() => {
+                  const staffList = Array.isArray(resMod.staff) ? resMod.staff : [];
+                  const est = editingResStaffIdx >= 0 ? staffList[editingResStaffIdx] : null;
+                  window._tempResStaffPhoto = est ? (est.photo || "") : "";
+                  return `
+                  <div class="space-y-4 text-xs">
+                    ${renderCsvToolbarHtml("resStaff", "CSV দিয়ে একসাথে খাদেম / স্টাফ যুক্ত করুন")}
+                    <form onsubmit="saveResidentialStaff(event)" class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input id="rs-name" dir="${editDir}" value="${est ? String(getEditItemField(est, 'name')).replace(/"/g, '&quot;') : ''}" required placeholder="নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="rs-role" dir="${editDir}" value="${est ? String(getEditItemField(est, 'role')).replace(/"/g, '&quot;') : ''}" placeholder="পদবি • যেমন খাদেম / দারোয়ান" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="rs-phone" value="${est ? (est.phone || '') : ''}" placeholder="মোবাইল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <div class="sm:col-span-3 flex flex-wrap items-center gap-2">
+                        <img id="rs-photo-prev" src="${est?.photo || ''}" class="${est?.photo ? '' : 'hidden'} w-10 h-10 rounded-xl object-cover edu-card shrink-0" />
+                        <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ window._tempResStaffPhoto=u; setLivePreviewImg('rs-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
+                        <button type="submit" class="px-6 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">${est ? 'আপডেট করুন' : '+ খাদেম / স্টাফ যুক্ত করুন'}</button>
+                        ${est ? `<button type="button" onclick="editingResStaffIdx=-1; renderAdminBody();" class="px-4 py-2 rounded-full edu-card cursor-pointer">বাতিল</button>` : ""}
+                      </div>
+                    </form>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${staffList.map((st, i) => `
+                        <div class="edu-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${st.photo || getSmartAvatar('male')}" class="w-10 h-10 rounded-xl object-cover shrink-0 edu-subtle" />
+                            <div class="min-w-0">
+                              <p class="font-bold truncate">${_escHtml(getEditItemField(st, 'name') || st.name)}</p>
+                              <p class="text-zinc-500 truncate">${_escHtml(getEditItemField(st, 'role') || st.role || 'খাদেম')}${st.phone ? ` • ${st.phone}` : ''}</p>
+                            </div>
+                          </div>
+                          <div class="flex gap-1 shrink-0">
+                            <button type="button" onclick="openAdminEditPopup('resStaff', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button>
+                            <button type="button" onclick="softDeleteItem('resStaff', ${i}, 'খাদেম')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
+                          </div>
+                        </div>
+                      `).join("") || `<p class="sm:col-span-2 text-zinc-500 text-center py-4">কোনো খাদেম বা স্টাফ যুক্ত করা হয়নি</p>`}
+                    </div>
+                  </div>`;
+                })()}
+              ` : ""}
+
+              ${activeResidentialAdminTab === "rules" ? `
+                <div class="space-y-4 text-xs">
+                  <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
+                    <h4 class="font-bold brand-text">${isMad ? "আবাসিক বিবরণ, সিট ও ফি" : "ছাত্রাবাস ফি ও সুবিধা"}</h4>
+                    <form onsubmit="addResidentialFee(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input id="rf-title" dir="${editDir}" required placeholder="খাতের নাম • যেমন মাসিক সিট ভাড়া *" class="edu-input px-3 py-2 rounded-xl" />
+                      <input id="rf-amount" dir="${editDir}" required placeholder="পরিমাণ বা বিবরণ *" class="edu-input px-3 py-2 rounded-xl" />
+                      <button type="submit" class="py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">যুক্ত করুন</button>
+                    </form>
+                    ${(resMod.fees || []).map((f, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between"><span>${_escHtml(f.title)} • <strong class="brand-text">${_escHtml(f.amount)}</strong></span><button type="button" onclick="state.specialModules.residential.fees.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}
+                  </div>
+                  <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
+                    <h4 class="font-bold brand-text">আবাসিক নিয়মাবলি ও অভিভাবক সাক্ষাৎ</h4>
+                    <form onsubmit="addResidentialRule(event)" class="flex gap-2">
+                      <input id="rr-text" dir="${editDir}" required placeholder="নতুন নিয়ম লিখুন *" class="edu-input flex-1 px-3 py-2 rounded-xl" />
+                      <button type="submit" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">যুক্ত</button>
+                    </form>
+                    ${(resMod.rules || []).map((rl, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between gap-2"><span>${toBnDigits(i + 1)}. ${_escHtml(typeof rl === "object" ? (getEditItemField(rl, "text") || rl.text) : rl)}</span><button type="button" onclick="state.specialModules.residential.rules.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}
+                    <textarea dir="${editDir}" rows="2" oninput="setAdminFieldVal('residentialSchedule', this.value, (v)=>{ state.specialModules.residential.schedule=v; })" placeholder="ছুটি ও অভিভাবক সাক্ষাতের সময়সূচি" class="edu-input w-full px-3 py-2 rounded-xl mt-2">${_escHtml(getAdminFieldVal('residentialSchedule', resMod.schedule || ''))}</textarea>
+                  </div>
+                </div>
+              ` : ""}
+              `;
+              })()}
             ` : ""}
 
             ${activeSpecialSubTab === "fund" ? `
@@ -13393,6 +13645,25 @@
             </div>
             <button type="button" onclick="const w=document.getElementById('pe-res-subs'); const d=document.createElement('div'); d.className='flex gap-2'; d.innerHTML='<input name=&quot;pe-sub-name&quot; required placeholder=&quot;বিষয়ের নাম *&quot; class=&quot;edu-input flex-1 px-3 py-2 rounded-xl&quot; /><input name=&quot;pe-sub-mark&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;${rs.fullMark}&quot; required placeholder=&quot;নম্বর&quot; class=&quot;edu-input w-24 px-3 py-2 rounded-xl&quot; /><button type=&quot;button&quot; onclick=&quot;this.parentElement.remove()&quot; class=&quot;px-2.5 rounded-xl edu-subtle text-red-500 cursor-pointer&quot;>×</button>'; w.appendChild(d);" class="px-4 py-1.5 rounded-full edu-subtle font-semibold cursor-pointer">+ বিষয় যোগ</button>
           </div>`;
+      } else if (kind === "resStaff") {
+        const it = (state.specialModules.residential?.staff || [])[idx]; if (!it) return;
+        title = "খাদেম / স্টাফ তথ্য সম্পাদনা";
+        _popupPhotos.main = it.photo || "";
+        fieldsHtml = `
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <img id="pe-img-preview" src="${it.photo || getSmartAvatar('male')}" class="w-14 h-14 rounded-2xl object-cover edu-subtle shrink-0" />
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">নতুন ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ _popupPhotos.main=u; const p=document.getElementById('pe-img-preview'); if(p) p.src=u; showToast('ছবি প্রস্তুত'); })" /></label>
+                ${it.photo ? `<button type="button" onclick="_popupPhotos.main=''; const p=document.getElementById('pe-img-preview'); if(p) p.src=getSmartAvatar('male');" class="px-3.5 py-1.5 rounded-full edu-subtle text-red-500 cursor-pointer">ছবি সরান</button>` : ""}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="pe-name" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'name'))}" required placeholder="নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+              <input id="pe-role" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'role'))}" placeholder="পদবি • যেমন খাদেম" class="edu-input px-3.5 py-2.5 rounded-xl" />
+              <input id="pe-phone" value="${_escAttr(it.phone)}" placeholder="মোবাইল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
+            </div>
+          </div>`;
       } else if (kind === "cook") {
         const it = (state.specialModules.boarding.cooks || [])[idx]; if (!it) return;
         title = "বাবুর্চির তথ্য সম্পাদনা";
@@ -13662,6 +13933,13 @@
         const names = [...document.querySelectorAll('#pe-res-subs input[name="pe-sub-name"]')];
         const marks = [...document.querySelectorAll('#pe-res-subs input[name="pe-sub-mark"]')];
         obj.subjects = names.map((el, i) => ({ name: el.value.trim(), mark: Number(marks[i]?.value || 0) })).filter((x) => x.name);
+      } else if (kind === "resStaff") {
+        const obj = state.specialModules.residential?.staff?.[idx]; if (!obj) return;
+        const nm = document.getElementById("pe-name").value.trim(), rl = document.getElementById("pe-role").value.trim();
+        obj.phone = document.getElementById("pe-phone").value.trim();
+        if ("main" in _popupPhotos) obj.photo = _popupPhotos.main;
+        setEditItemField(obj, "name", nm); setEditItemField(obj, "role", rl);
+        if (!obj.name) obj.name = nm;
       } else if (kind === "cook") {
         const obj = state.specialModules.boarding.cooks[idx]; if (!obj) return;
         const nm = document.getElementById("pe-name").value.trim(), rl = document.getElementById("pe-role").value.trim();
@@ -14002,7 +14280,11 @@
     function _getScopeLeaderArray(scope, deptIdx = -1) {
       const isM = isMadrasahType(state?.type);
       if (scope === "boarding") {
-        return _ensureScopeLeadersPopulated(state.specialModules.boarding, isM ? "বোর্ডিং জিম্মাদার" : "হোস্টেল সুপার", isM ? "সহকারী জিম্মাদার" : "সহকারী সুপার");
+        return _ensureScopeLeadersPopulated(state.specialModules.boarding, isM ? "বোর্ডিং জিম্মাদার" : "মেস তত্ত্বাবধায়ক", isM ? "সহকারী জিম্মাদার" : "সহকারী তত্ত্বাবধায়ক");
+      }
+      if (scope === "residential") {
+        if (!state.specialModules.residential) state.specialModules.residential = createEmptySpecialModules(state?.type || "school").residential;
+        return _ensureScopeLeadersPopulated(state.specialModules.residential, isM ? "নাজেমে দারুল ইকামা" : "হোস্টেল সুপার", isM ? "সহকারী নাজেম" : "সহকারী সুপার");
       }
       if (scope === "literature") {
         return _ensureScopeLeadersPopulated(state.literatureCouncil, isM ? "সাহিত্য জিম্মাদার" : "আহ্বায়ক", isM ? "সহকারী জিম্মাদার" : "সহকারী আহ্বায়ক");
@@ -14017,7 +14299,7 @@
       const arr = _getScopeLeaderArray(scope, deptIdx) || [];
       const first = arr[0] || { name: "", phone: "", photo: "", message: "" };
       const second = arr[1] || { name: "", phone: "", photo: "", message: "" };
-      const target = scope === "boarding" ? state.specialModules.boarding : (scope === "literature" ? state.literatureCouncil : state.departments[deptIdx]);
+      const target = scope === "boarding" ? state.specialModules.boarding : (scope === "residential" ? state.specialModules.residential : (scope === "literature" ? state.literatureCouncil : state.departments[deptIdx]));
       if (!target) return;
       target.headName = first.name || ""; target.headPhone = first.phone || ""; target.headPhoto = first.photo || ""; target.headMessage = first.message || "";
       target.assistantName = second.name || ""; target.assistantPhone = second.phone || ""; target.assistantPhoto = second.photo || ""; target.assistantMessage = second.message || "";
@@ -14026,10 +14308,12 @@
     function renderScopeLeadersManagerHtml(scope, deptIdx = -1, isMad = false) {
       const arr = _getScopeLeaderArray(scope, deptIdx) || [];
       const roleList = scope === "boarding"
-        ? (isMad ? ["বোর্ডিং জিম্মাদার", "সহকারী জিম্মাদার", "তত্ত্বাবধায়ক"] : ["হোস্টেল সুপার", "সহকারী সুপার", "তত্ত্বাবধায়ক"])
-        : (scope === "literature"
+        ? (isMad ? ["বোর্ডিং জিম্মাদার", "সহকারী জিম্মাদার", "তত্ত্বাবধায়ক"] : ["মেস তত্ত্বাবধায়ক", "সহকারী তত্ত্বাবধায়ক", "হিসাবরক্ষক"])
+        : (scope === "residential"
+            ? (isMad ? ["নাজেমে দারুল ইকামা", "সহকারী নাজেম", "নেগরান"] : ["হোস্টেল সুপার", "সহকারী সুপার", "তত্ত্বাবধায়ক"])
+            : (scope === "literature"
             ? (isMad ? ["সাহিত্য জিম্মাদার", "সহকারী জিম্মাদার", "সম্পাদক"] : ["আহ্বায়ক", "সহকারী আহ্বায়ক", "সম্পাদক"])
-            : (isMad ? ["বিভাগীয় জিম্মাদার", "সহকারী জিম্মাদার", "নাযিম"] : ["বিভাগীয় প্রধান", "সহকারী প্রধান", "সমন্বয়ক"]));
+            : (isMad ? ["বিভাগীয় জিম্মাদার", "সহকারী জিম্মাদার", "নাযিম"] : ["বিভাগীয় প্রধান", "সহকারী প্রধান", "সমন্বয়ক"])));
       const fid = `sl-${scope}-${deptIdx}`;
       window._tempScopeLeaderPhoto = "";
       return `
@@ -14359,6 +14643,7 @@
       reviews:      { label: "মতামত",         getArr: () => state.reviews,                       summary: (x) => x.name || "" },
       extraLeaders: { label: "প্রশাসন ব্যক্তি", getArr: () => state.extraLeaders,                summary: (x) => x.name || "" },
       cooks:        { label: "বাবুর্চি",       getArr: () => state.specialModules?.boarding?.cooks, summary: (x) => x.name || "" },
+      resStaff:     { label: "খাদেম / স্টাফ", getArr: () => state.specialModules?.residential?.staff, summary: (x) => x.name || "" },
       sports:       { label: "খেলাধুলা",      getArr: () => state.sports,                        summary: (x) => x.title || "" }
     };
 
@@ -14712,6 +14997,13 @@
       addTKey("boardingAsst", state.specialModules?.boarding?.assistantName);
       addTKey("boardingAsstMsg", state.specialModules?.boarding?.assistantMessage);
       addTKey("boardingSchedule", state.specialModules?.boarding?.schedule);
+      addTKey("residentialTitle", state.specialModules?.residential?.title);
+      addTKey("residentialDesc", state.specialModules?.residential?.desc);
+      addTKey("residentialHead", state.specialModules?.residential?.headName);
+      addTKey("residentialHeadMsg", state.specialModules?.residential?.headMessage);
+      addTKey("residentialAsst", state.specialModules?.residential?.assistantName);
+      addTKey("residentialAsstMsg", state.specialModules?.residential?.assistantMessage);
+      addTKey("residentialSchedule", state.specialModules?.residential?.schedule);
       addTKey("fundTitle", state.specialModules?.fund?.title);
       addTKey("qaTitle", state.specialModules?.qa?.title);
 
@@ -14769,6 +15061,14 @@
       if (Array.isArray(state.specialModules?.boarding?.rules)) {
         state.specialModules.boarding.rules = state.specialModules.boarding.rules.map((r) => typeof r === "string" ? { text: r } : r);
         state.specialModules.boarding.rules.forEach((it) => addObjField(it, "text"));
+      }
+      (state.specialModules?.boarding?.leaders || []).forEach((it) => { ["role", "name", "message"].forEach((f) => addObjField(it, f)); });
+      (state.specialModules?.residential?.leaders || []).forEach((it) => { ["role", "name", "message"].forEach((f) => addObjField(it, f)); });
+      (state.specialModules?.residential?.staff || []).forEach((it) => { addObjField(it, "name"); addObjField(it, "role"); });
+      (state.specialModules?.residential?.fees || []).forEach((it) => { addObjField(it, "title"); addObjField(it, "amount"); });
+      if (Array.isArray(state.specialModules?.residential?.rules)) {
+        state.specialModules.residential.rules = state.specialModules.residential.rules.map((r) => typeof r === "string" ? { text: r } : r);
+        state.specialModules.residential.rules.forEach((it) => addObjField(it, "text"));
       }
       Object.keys(state.classSubjects || {}).forEach((cls) => {
         if (!Array.isArray(state.classSubjects[cls])) return;
@@ -15277,6 +15577,12 @@
           rows: [["নাম", "পদবি", "মোবাইল"],
                  ["মোঃ জমির আলী", "প্রধান বাবুর্চি", "০১৭১১-০০০০০১"],
                  ["মোঃ মকবুল হোসাইন", "সহকারী বাবুর্চি", "০১৭১১-০০০০০২"]]
+        },
+        resStaff: {
+          file: "campus-residential-staff-template.csv",
+          rows: [["নাম", "পদবি", "মোবাইল"],
+                 ["মোঃ জসিম উদ্দীন", "খাদেম", "০১৭৩৮৭০৮৯৭১"],
+                 ["মোঃ মজিবর রহমান", "খাদেম", "০১৭৭৮২৬৪২৯৪"]]
         }
       };
       const tpl = templates[kind]; if (!tpl) return;
@@ -15387,6 +15693,17 @@
             state.specialModules.boarding.cooks.push({
               id: "ck" + Date.now() + r, name: nm,
               role: cell(row, col(["পদবি", "দায়িত্ব", "role"], 1 + off)) || "বাবুর্চি",
+              phone: cell(row, col(["মোবাইল", "ফোন", "phone"], 2 + off)), photo: ""
+            });
+            added++;
+          } else if (kind === "resStaff") {
+            const nm = cell(row, col(["নাম", "name"], 0 + off));
+            if (!nm) continue;
+            if (!state.specialModules.residential) state.specialModules.residential = createEmptySpecialModules(state.type).residential;
+            if (!Array.isArray(state.specialModules.residential.staff)) state.specialModules.residential.staff = [];
+            state.specialModules.residential.staff.push({
+              id: "rs" + Date.now() + r, name: nm,
+              role: cell(row, col(["পদবি", "দায়িত্ব", "role"], 1 + off)) || "খাদেম",
               phone: cell(row, col(["মোবাইল", "ফোন", "phone"], 2 + off)), photo: ""
             });
             added++;
@@ -16104,6 +16421,45 @@
       const obj = { text: tx };
       if (adminEditLang !== "bn") setEditItemField(obj, "text", tx);
       state.specialModules.boarding.rules.push(obj); saveState(); renderAdminBody();
+    }
+    function addResidentialFee(e) {
+      e.preventDefault();
+      if (!state.specialModules.residential) state.specialModules.residential = createEmptySpecialModules(state.type).residential;
+      const ti = document.getElementById("rf-title").value.trim(), am = document.getElementById("rf-amount").value.trim();
+      const obj = { title: ti, amount: am };
+      if (adminEditLang !== "bn") { setEditItemField(obj, "title", ti); setEditItemField(obj, "amount", am); }
+      state.specialModules.residential.fees.push(obj); saveState(); renderAdminBody();
+    }
+    function saveResidentialStaff(e) {
+      e.preventDefault();
+      if (!state.specialModules.residential) state.specialModules.residential = createEmptySpecialModules(state.type).residential;
+      if (!Array.isArray(state.specialModules.residential.staff)) state.specialModules.residential.staff = [];
+      const nm = document.getElementById("rs-name").value.trim();
+      const rl = document.getElementById("rs-role").value.trim() || (adminEditLang === "bn" ? "খাদেম" : "");
+      const ph = document.getElementById("rs-phone").value.trim();
+      if (editingResStaffIdx >= 0) {
+        const obj = state.specialModules.residential.staff[editingResStaffIdx];
+        obj.phone = ph;
+        obj.photo = window._tempResStaffPhoto || obj.photo || "";
+        setEditItemField(obj, "name", nm);
+        setEditItemField(obj, "role", rl);
+        if (!obj.name) obj.name = nm;
+        editingResStaffIdx = -1;
+      } else {
+        const obj = { id: "rs" + Date.now(), name: nm, role: rl || "খাদেম", phone: ph, photo: window._tempResStaffPhoto || "" };
+        if (adminEditLang !== "bn") { setEditItemField(obj, "name", nm); setEditItemField(obj, "role", rl); }
+        state.specialModules.residential.staff.push(obj);
+      }
+      window._tempResStaffPhoto = "";
+      saveState(); renderAdminBody(); showToast("খাদেম / স্টাফের তথ্য সংরক্ষিত হয়েছে");
+    }
+    function addResidentialRule(e) {
+      e.preventDefault();
+      if (!state.specialModules.residential) state.specialModules.residential = createEmptySpecialModules(state.type).residential;
+      const tx = document.getElementById("rr-text").value.trim();
+      const obj = { text: tx };
+      if (adminEditLang !== "bn") setEditItemField(obj, "text", tx);
+      state.specialModules.residential.rules.push(obj); saveState(); renderAdminBody();
     }
     function saveQaAnswerMultilang(i) {
       const it = state.specialModules.qa.items[i]; if (!it) return;
@@ -16905,6 +17261,6 @@
       }
     });
   </script>
-<!-- usmania-build: v10-cloud-sync -->
+<!-- usmania-build: v11-boarding-residential-split -->
 </body>
 </html>
