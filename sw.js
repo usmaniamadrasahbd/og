@@ -1,4 +1,4 @@
-const CACHE_NAME = "usmania-madrasah-v6";
+const CACHE_NAME = "usmania-madrasah-v7";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -88,7 +88,14 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
+  const rawUrl = (event.notification.data && event.notification.data.url) || "./";
+  let targetUrl = self.registration.scope;
+  try {
+    const resolved = new URL(rawUrl, self.registration.scope).href;
+    targetUrl = resolved.startsWith(self.registration.scope) ? resolved : self.registration.scope;
+  } catch (e) {
+    targetUrl = self.registration.scope;
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
