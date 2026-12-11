@@ -3088,7 +3088,8 @@
       // Auto-migrate legacy head/assistant fields into flexible unlimited leaders[] arrays
       const _migrateLeaders = (obj, headLbl, asstLbl) => {
         if (!obj || typeof obj !== "object") return;
-        if (!Array.isArray(obj.leaders)) {
+        const needsBackfill = !Array.isArray(obj.leaders) || (obj.leaders.length === 0 && (obj.headName || obj.headMessage || obj.assistantName || obj.assistantMessage));
+        if (needsBackfill) {
           obj.leaders = [];
           if (obj.headName || obj.headMessage) {
             obj.leaders.push({ id: "ld_h_" + Math.random().toString(36).slice(2, 6), role: headLbl, name: obj.headName || "", phone: obj.headPhone || "", photo: obj.headPhoto || "", message: obj.headMessage || "" });
@@ -11407,6 +11408,17 @@
             ` : ""}
 
             ${activeAcademicAdminSubTab === "depts" ? `
+              ${activeDeptAdminTab === "depts" && activeDeptLeadersIdx >= 0 && state.departments[activeDeptLeadersIdx] ? `
+                <div class="space-y-4">
+                  <div class="edu-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <button type="button" onclick="activeDeptLeadersIdx=-1; renderAdminBody();" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">← ফিরে যান</button>
+                      <span class="font-bold text-sm brand-text truncate">${_escHtml(state.departments[activeDeptLeadersIdx].name)} • দায়িত্বশীল</span>
+                    </div>
+                  </div>
+                  ${renderScopeLeadersManagerHtml("dept", activeDeptLeadersIdx, isMad)}
+                </div>
+              ` : `
               ${renderInnerToggle([["depts", `বিভাগসমূহ`], ["classes", `${clsLbl} তালিকা`]], activeDeptAdminTab, "activeDeptAdminTab")}
 
               ${activeDeptAdminTab === "classes" ? `
@@ -11425,17 +11437,7 @@
                   ${renderCsvToolbarHtml("departments", "CSV দিয়ে একসাথে বিভাগ যুক্ত করুন")}
                   <div class="flex flex-wrap gap-1.5">${meta.deptSuggestions.map((d) => `<button type="button" onclick="quickAddDepartment('${d}')" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">+ ${d}</button>`).join("")}</div>
 
-                  ${activeDeptLeadersIdx >= 0 && state.departments[activeDeptLeadersIdx] ? `
-                    <div class="space-y-3">
-                      <div class="edu-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <button type="button" onclick="activeDeptLeadersIdx=-1; renderAdminBody();" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">← ফিরে যান</button>
-                          <span class="font-bold text-sm brand-text truncate">${_escHtml(state.departments[activeDeptLeadersIdx].name)} • দায়িত্বশীল</span>
-                        </div>
-                      </div>
-                      ${renderScopeLeadersManagerHtml("dept", activeDeptLeadersIdx, isMad)}
-                    </div>
-                  ` : `
+                  ${false ? `` : `
                     <!-- Clean Main-Hero-Style Department Form -->
                     <form onsubmit="addDepartment(event)" class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
                       <h4 class="font-bold text-sm brand-text">${ed ? 'বিভাগ সম্পাদনা' : 'নতুন বিভাগ যুক্ত করুন'}</h4>
@@ -11479,6 +11481,7 @@
                     }).join("")}</div>
                   `}
                 </div>
+              `}
               `}
             ` : ""}
 
@@ -13950,18 +13953,30 @@
     // =====================================================================
     // 10B-2. UNLIMITED SEPARATE LEADERS MANAGER (BOARDING / LITERATURE / DEPARTMENTS)
     // =====================================================================
+    function _ensureScopeLeadersPopulated(obj, headLbl, asstLbl) {
+      if (!obj || typeof obj !== "object") return [];
+      if (!Array.isArray(obj.leaders)) obj.leaders = [];
+      if (obj.leaders.length === 0 && (obj.headName || obj.headMessage || obj.assistantName || obj.assistantMessage)) {
+        if (obj.headName || obj.headMessage) {
+          obj.leaders.push({ id: "ld_h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), role: headLbl, name: obj.headName || "", phone: obj.headPhone || "", photo: obj.headPhoto || "", message: obj.headMessage || "" });
+        }
+        if (obj.assistantName || obj.assistantMessage) {
+          obj.leaders.push({ id: "ld_a_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), role: asstLbl, name: obj.assistantName || "", phone: obj.assistantPhone || "", photo: obj.assistantPhoto || "", message: obj.assistantMessage || "" });
+        }
+      }
+      return obj.leaders;
+    }
+
     function _getScopeLeaderArray(scope, deptIdx = -1) {
+      const isM = isMadrasahType(state?.type);
       if (scope === "boarding") {
-        if (!Array.isArray(state.specialModules.boarding.leaders)) state.specialModules.boarding.leaders = [];
-        return state.specialModules.boarding.leaders;
+        return _ensureScopeLeadersPopulated(state.specialModules.boarding, isM ? "বোর্ডিং জিম্মাদার" : "হোস্টেল সুপার", isM ? "সহকারী জিম্মাদার" : "সহকারী সুপার");
       }
       if (scope === "literature") {
-        if (!Array.isArray(state.literatureCouncil.leaders)) state.literatureCouncil.leaders = [];
-        return state.literatureCouncil.leaders;
+        return _ensureScopeLeadersPopulated(state.literatureCouncil, isM ? "সাহিত্য জিম্মাদার" : "আহ্বায়ক", isM ? "সহকারী জিম্মাদার" : "সহকারী আহ্বায়ক");
       }
       if (scope === "dept" && deptIdx >= 0 && state.departments[deptIdx]) {
-        if (!Array.isArray(state.departments[deptIdx].leaders)) state.departments[deptIdx].leaders = [];
-        return state.departments[deptIdx].leaders;
+        return _ensureScopeLeadersPopulated(state.departments[deptIdx], isM ? "বিভাগীয় জিম্মাদার" : "বিভাগীয় প্রধান", isM ? "সহকারী জিম্মাদার" : "সহকারী প্রধান");
       }
       return null;
     }
@@ -15232,14 +15247,19 @@
           if (kind === "departments") {
             const name = cell(row, col(["বিভাগ", "নাম", "name"], 0 + off));
             if (!name) continue;
+            const headName = cell(row, col(["জিম্মাদার", "প্রধান", "head"], 2 + off));
+            const headPhone = cell(row, col(["মোবাইল", "ফোন", "phone"], 3 + off));
+            const roleLbl = isMadrasahType(state.type) ? "বিভাগীয় জিম্মাদার" : "বিভাগীয় প্রধান";
+            const leaders = headName ? [{ id: "ld_csv_" + Date.now() + "_" + r, role: roleLbl, name: headName, phone: headPhone, photo: "", message: "" }] : [];
             state.departments.push({
               name,
               classes: cell(row, col(["শ্রেণি", "জামাত", "class"], 1 + off)),
-              headName: cell(row, col(["জিম্মাদার", "প্রধান", "head"], 2 + off)),
-              headPhone: cell(row, col(["মোবাইল", "ফোন", "phone"], 3 + off)),
+              headName,
+              headPhone,
               studentGender: cell(row, col(["শিক্ষার্থী", "ধরন", "gender"], 4 + off)),
               desc: cell(row, col(["বিবরণ", "পরিচিতি", "desc"], 5 + off)),
-              headPhoto: "", assistantName: "", assistantPhone: "", assistantPhoto: "", assistantMessage: "", headMessage: "", photo: "", features: [], faqs: []
+              headPhoto: "", assistantName: "", assistantPhone: "", assistantPhoto: "", assistantMessage: "", headMessage: "", photo: "", features: [], faqs: [],
+              leaders
             });
             added++;
           } else if (kind === "routine") {
