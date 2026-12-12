@@ -1,4 +1,4 @@
-const CACHE_NAME = "usmania-madrasah-v7";
+const CACHE_NAME = "usmania-madrasah-v8";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
