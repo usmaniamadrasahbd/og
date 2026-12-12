@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://usmaniamadrasahbd.github.io/og/sitemap.xml
