@@ -1513,7 +1513,6 @@
             <h2 id="title-teachers" class="uz-sec-heading text-2xl sm:text-3xl font-bold">শিক্ষক-শিক্ষিকামণ্ডলী</h2>
             <button type="button" id="teachers-see-all-btn" onclick="openAllTeachersModal()" data-i18n="see_all_people" class="hidden px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] text-xs font-bold cursor-pointer">সবাইকে দেখুন</button>
           </div>
-          <div id="teachers-cat-bar" class="hidden flex flex-wrap items-center justify-between gap-2.5"></div>
           <div id="teachers-grid" class="uz-mobile-swipe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </section>
 
@@ -1554,7 +1553,6 @@
                 <button type="button" id="gallery-see-all-btn" onclick="openAllGalleryModal()" data-i18n="see_all_gallery" class="hidden px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-bold cursor-pointer">সব দেখুন</button>
               </div>
             </div>
-            <div id="gallery-cat-bar" class="hidden flex flex-wrap items-center justify-between gap-2.5"></div>
             <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
             <div id="video-gallery-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
           </div>
@@ -2905,7 +2903,7 @@
     let noticePillIndex = 0, noticePillTimer = null, noticePillPaused = false;
     let countdownInterval = null, activeCountdownIdx = 0, clockAudioCtx = null, clockVisibilityRatio = 0, clockUserMuted = false, clockTickAlternator = false, clockObserver = null;
     let onboardingSlug = "", onboardingEmail = "", onboardingPassword = "", onboardingType = "", deferredPwaPrompt = null;
-    let activeDeptLeadersIdx = -1, _obSlugAvailable = true, _obSlugTimer = null;
+    let activeDeptLeadersIdx = -1, activeDeptGalleryIdx = -1, _obSlugAvailable = true, _obSlugTimer = null;
     let fbApp = null, fbDb = null, fbAuth = null, fbUser = null, fbUnsubscribe = null, cloudSyncTimer = null, cloudConnected = false, cloudStatusMsg = "লোকাল মোড";
     const syncClientId = "cli_" + Math.random().toString(36).slice(2, 10);
 
@@ -4069,19 +4067,17 @@
                   if (rIdx >= 0) merged.departments[rIdx] = localD;
                 });
               }
-              if (scopes.includes("gallery")) {
-                const galScopes = getModAllowedGalleryScopeIds();
-                if (!galScopes) {
-                  merged.gallery = payload.gallery;
-                  merged.videos = payload.videos;
-                } else {
-                  const otherG = (merged.gallery || []).filter((g) => !galScopes.includes(normalizeGalleryCategoryId(g.category)));
-                  const myG = (payload.gallery || []).filter((g) => galScopes.includes(normalizeGalleryCategoryId(g.category)));
-                  merged.gallery = [...myG, ...otherG];
-                  const otherV = (merged.videos || []).filter((v) => !galScopes.includes(normalizeGalleryCategoryId(v.category)));
-                  const myV = (payload.videos || []).filter((v) => galScopes.includes(normalizeGalleryCategoryId(v.category)));
-                  merged.videos = [...myV, ...otherV];
-                }
+              const galScopes = getModAllowedGalleryScopeIds();
+              if (scopes.includes("gallery") && !galScopes) {
+                merged.gallery = payload.gallery;
+                merged.videos = payload.videos;
+              } else if (galScopes && galScopes.length) {
+                const otherG = (merged.gallery || []).filter((g) => !galScopes.includes(normalizeGalleryCategoryId(g.category)));
+                const myG = (payload.gallery || []).filter((g) => galScopes.includes(normalizeGalleryCategoryId(g.category)));
+                merged.gallery = [...myG, ...otherG];
+                const otherV = (merged.videos || []).filter((v) => !galScopes.includes(normalizeGalleryCategoryId(v.category)));
+                const myV = (payload.videos || []).filter((v) => galScopes.includes(normalizeGalleryCategoryId(v.category)));
+                merged.videos = [...myV, ...otherV];
               }
               if (Array.isArray(payload.activityLog) && payload.activityLog.length) {
                 const existingLogs = Array.isArray(merged.activityLog) ? merged.activityLog : [];
@@ -8720,6 +8716,8 @@
             </div>
           </div>
         ` : ""}
+
+        ${renderScopedGallerySectionHtml("dept:" + String(d.name || "").trim(), `${getSectionTitle("gallery")} • ${dName}`)}
       `);
     }
     function openDepartmentDetailModal(idx) { openDepartmentSubpage(idx); }
@@ -9111,6 +9109,8 @@
           <div id="lit-modal-filters" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-1"></div>
         </div>
         <div id="lit-modal-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        ${renderScopedGallerySectionHtml("literature", `${getSectionTitle("gallery")} • ${getSectionTitle("literature")}`)}
       `);
       filterAllLiteratureModal();
     }
@@ -9360,34 +9360,114 @@
       return false;
     }
 
-    function renderScopeFilterBarHtml({ categories, activeId, onSelectCode, fallbackAllAction = null }) {
-      if (!categories.length) return "";
-      const activeCat = categories.find((c) => c.id === activeId) || null;
-      const rightAction = (activeCat && activeCat.actionLabel && activeCat.actionFn)
-        ? { label: activeCat.actionLabel, fn: activeCat.actionFn }
-        : fallbackAllAction;
+    function getScopeActionForGroupName(rawGroupName) {
+      const s = String(rawGroupName || "").trim();
+      if (!s) return null;
+      const cats = getPortalScopeCategories(false);
+      const low = s.toLowerCase();
+      // Exact or fuzzy match against departments, literature, boarding, residential
+      const direct = cats.find((c) => {
+        const l1 = String(c.rawName || "").trim().toLowerCase();
+        const l2 = String(c.label || "").trim().toLowerCase();
+        return (l1 && (low === l1 || low.includes(l1.slice(0, 5)) || l1.includes(low.slice(0, 5))))
+          || (l2 && (low === l2 || low.includes(l2.slice(0, 5)) || l2.includes(low.slice(0, 5))));
+      });
+      if (direct && direct.actionLabel && direct.actionFn) {
+        return { label: direct.actionLabel, fn: direct.actionFn };
+      }
+      return null;
+    }
 
+    function renderGroupJumpButtonHtml(action) {
+      if (!action || !action.label || !action.fn) return "";
       return `
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
-          <button type="button" onclick="${onSelectCode.replace('__CAT__', 'সব')}" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all shrink-0 ${activeId === 'সব' ? 'brand-bg text-white shadow-sm' : 'edu-card text-zinc-500 hover:border-[var(--brand)] hover:text-[var(--brand)]'}">${t("filter_all")}</button>
-          ${categories.map((c) => {
-            const act = activeId === c.id;
-            const escId = c.id.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-            return `<button type="button" onclick="${onSelectCode.replace('__CAT__', escId)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all shrink-0 ${act ? 'brand-bg text-white shadow-sm' : 'edu-card text-zinc-500 hover:border-[var(--brand)] hover:text-[var(--brand)]'}">${_escHtml(c.label)}</button>`;
-          }).join("")}
-        </div>
-        ${rightAction ? `
-          <button type="button" onclick="${rightAction.fn}" class="uz-scope-jump-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full brand-soft brand-text border brand-border text-xs font-bold transition-all cursor-pointer shrink-0">
-            <span>${_escHtml(rightAction.label)}</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
-        ` : ""}
+        <button type="button" onclick="${action.fn}" class="uz-scope-jump-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full brand-soft brand-text border brand-border text-[11px] font-bold transition-all cursor-pointer shrink-0">
+          <span>${_escHtml(action.label)}</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
       `;
     }
 
-    function setHomeTeacherCat(catId) {
-      activeHomeTeacherCat = catId || "সব";
-      renderTeachersGrid();
+    function renderScopedGallerySectionHtml(scopeId, headingText) {
+      const nid = normalizeGalleryCategoryId(scopeId);
+      const photos = (state.gallery || [])
+        .map((g, origIdx) => ({ g, origIdx }))
+        .filter(({ g }) => normalizeGalleryCategoryId(g.category) === nid);
+      const videos = (state.videos || [])
+        .filter((v) => normalizeGalleryCategoryId(v.category) === nid);
+      if (!photos.length && !videos.length) return "";
+      return `
+        <div class="space-y-4">
+          <h2 class="uz-sec-heading text-xl font-bold">${_escHtml(headingText || getSectionTitle("gallery"))}</h2>
+          ${photos.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${photos.map(({ g, origIdx }) => `
+                <div onclick="openGalleryLightbox(${origIdx})" class="edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
+                  <div class="aspect-[4/3] overflow-hidden edu-subtle">
+                    <img src="${g.url}" alt="${_escAttr(g.title || '')}" class="uz-fade-img w-full h-full object-cover" />
+                  </div>
+                  <div class="p-3.5 flex items-center justify-between gap-2">
+                    <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${_escHtml(getItemText(g, "title"))}</p>
+                    <div class="shrink-0">${renderLoveButtonHtml("gal_" + (g.id || origIdx))}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          ${videos.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${videos.map((v) => {
+                const yt = extractYouTubeId(v.url);
+                const thumb = yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
+                return `
+                  <button type="button" onclick="openVideoModal('${v.url.replace(/'/g, "\\'")}', '${v.title.replace(/'/g, "\\'")}')" class="group relative aspect-video rounded-2xl overflow-hidden edu-subtle cursor-pointer text-start border border-zinc-200 dark:border-zinc-800">
+                    ${thumb ? `<img src="${thumb}" alt="${_escAttr(v.title || '')}" class="uz-fade-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />` : `<div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500"><i data-lucide="video" class="w-10 h-10"></i></div>`}
+                    <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors flex items-center justify-center"><span class="w-12 h-12 rounded-full brand-bg text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></div>
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3"><p class="text-xs font-semibold text-white truncate">${_escHtml(getItemText(v, "title"))}</p></div>
+                  </button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderScopedAdminGalleryManagerHtml(scopeId, scopeLabel) {
+      const nid = normalizeGalleryCategoryId(scopeId);
+      const escScope = nid.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const escLbl = String(scopeLabel || "ক্যাম্পাস").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const items = (state.gallery || [])
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => normalizeGalleryCategoryId(g.category) === nid);
+      const inputId = "sg-cap-" + _fnv1aHash(nid);
+      return `
+        <div class="space-y-3 text-xs">
+          <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm brand-text">${_escHtml(scopeLabel)} • ছবি ও গ্যালারি</h4>
+              <span class="text-[11px] text-zinc-500">এখান থেকে আপলোড করলে স্বয়ংক্রিয়ভাবে এখানে ও মূল গ্যালারিতে যুক্ত হবে</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5 items-center">
+              <input id="${inputId}" placeholder="ছবির ক্যাপশন লিখুন" class="edu-input flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl" />
+              <label class="px-5 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer shrink-0">ছবি আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 800, (u)=>{ const tt=document.getElementById('${inputId}')?.value.trim()||'${escLbl}'; const obj={id:'g'+Date.now(), title:tt, category:'${escScope}', url:u}; state.gallery.unshift(obj); logActivity('গ্যালারিতে ছবি যুক্ত • ${escLbl}'); saveState(); renderAll(); renderAdminBody(); showToast('ছবি যুক্ত হয়েছে'); })" /></label>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            ${items.map(({ g, i }) => `
+              <div class="rounded-2xl overflow-hidden edu-card flex flex-col">
+                <div class="relative aspect-[4/3]">
+                  <img src="${g.url}" class="w-full h-full object-cover" />
+                  <div class="absolute top-2 right-2 flex gap-1">
+                    <button type="button" onclick="openAdminEditPopup('gallery', ${i})" class="px-2 py-0.5 rounded-full bg-black/80 text-white text-[10px] cursor-pointer">এডিট</button>
+                    <button type="button" onclick="softDeleteItem('gallery', ${i}, 'ছবি')" class="px-2 py-0.5 rounded-full bg-black/80 text-red-400 text-[10px] cursor-pointer">মুছুন</button>
+                  </div>
+                </div>
+                <p class="p-2 text-[11px] truncate text-zinc-500">${_escHtml(getEditItemField(g, 'title') || g.title)}</p>
+              </div>
+            `).join("") || `<p class="col-span-full text-center text-zinc-500 py-6 edu-subtle rounded-2xl">এখনো এই অংশে কোনো ছবি যুক্ত করা হয়নি</p>`}
+          </div>
+        </div>
+      `;
     }
 
     function renderTeachersGrid() {
@@ -9396,52 +9476,24 @@
       sec.classList.toggle("hidden", !show);
       if (!show) return;
       document.getElementById("title-teachers").textContent = getSectionTitle("teachers");
-
-      const allCats = getPortalScopeCategories(false);
-      const activeCats = allCats.filter((c) => (state.teachers || []).some((ti) => teacherMatchesScopeCat(ti, c)) || c.type !== "dept");
-      const catsToShow = activeCats.length ? activeCats : allCats;
-      if (activeHomeTeacherCat !== "সব" && !catsToShow.some((c) => c.id === activeHomeTeacherCat)) activeHomeTeacherCat = "সব";
-
-      const catBar = document.getElementById("teachers-cat-bar");
-      if (catBar) {
-        catBar.classList.toggle("hidden", !catsToShow.length);
-        if (catsToShow.length) {
-          const allAction = (state.departments || []).length
-            ? { label: currentLang === "en" ? "All Departments" : (currentLang === "ar" ? "جميع الأقسام" : "বিভাগসমূহ দেখুন"), fn: "navigatePortalScopeTarget('departments_all')" }
-            : null;
-          catBar.innerHTML = renderScopeFilterBarHtml({
-            categories: catsToShow,
-            activeId: activeHomeTeacherCat,
-            onSelectCode: "setHomeTeacherCat('__CAT__')",
-            fallbackAllAction: allAction
-          });
-        }
-      }
+      const seeBtn = document.getElementById("teachers-see-all-btn");
+      if (seeBtn) seeBtn.classList.toggle("hidden", state.teachers.length <= 4);
 
       const parda = Boolean(state.visibility?.pardaMode);
-      const activeCatObj = catsToShow.find((c) => c.id === activeHomeTeacherCat) || null;
-      const ordered = getDepartmentOrderedTeachers().filter((ti) => !activeCatObj || teacherMatchesScopeCat(ti, activeCatObj));
-      const seeBtn = document.getElementById("teachers-see-all-btn");
-      if (seeBtn) seeBtn.classList.toggle("hidden", state.teachers.length <= 4 && ordered.length <= 4);
-
-      const grid = document.getElementById("teachers-grid");
-      grid.innerHTML = ordered.length
-        ? ordered.slice(0, 4).map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")
-        : `<div class="col-span-full edu-card rounded-3xl p-6 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো শিক্ষক যুক্ত করা হয়নি</div>`;
+      const ordered = getDepartmentOrderedTeachers();
+      document.getElementById("teachers-grid").innerHTML = ordered.slice(0, 4).map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("");
       if (window.lucide) lucide.createIcons();
       initFadeImages();
     }
 
-    function openAllTeachersModal(initialCat = "") {
+    function openAllTeachersModal() {
       activeTeacherFilter = "সব";
-      activeModalTeacherCat = initialCat || activeHomeTeacherCat || "সব";
       openUniversalModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-lg">${getSectionTitle("teachers")}</h3>
             <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
-          <div id="all-teachers-cat-bar" class="flex flex-wrap items-center justify-between gap-2"></div>
           <div class="flex flex-wrap gap-2">
             <input id="all-teachers-search" oninput="filterAllTeachersModal()" placeholder="${t('btn_search')}" class="edu-input flex-1 px-4 py-2 rounded-full text-xs" />
             <div class="inline-flex p-1 rounded-full edu-subtle">
@@ -9463,47 +9515,43 @@
         const match = (k === "all" && activeTeacherFilter === "সব") || (k === "male" && activeTeacherFilter === "শিক্ষক") || (k === "female" && activeTeacherFilter === "শিক্ষিকা");
         if (el) el.className = match ? "px-3 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
       });
-
-      const cats = getPortalScopeCategories(false);
-      const catBar = document.getElementById("all-teachers-cat-bar");
-      if (catBar) {
-        catBar.classList.toggle("hidden", !cats.length);
-        if (cats.length) {
-          catBar.innerHTML = renderScopeFilterBarHtml({
-            categories: cats,
-            activeId: activeModalTeacherCat,
-            onSelectCode: "activeModalTeacherCat='__CAT__'; filterAllTeachersModal();"
-          });
-        }
-      }
-
-      const activeCatObj = cats.find((c) => c.id === activeModalTeacherCat) || null;
       const parda = Boolean(state.visibility?.pardaMode);
       const ordered = getDepartmentOrderedTeachers().filter((x) =>
         (activeTeacherFilter === "সব" || x.gender === activeTeacherFilter) &&
-        (!activeCatObj || teacherMatchesScopeCat(x, activeCatObj)) &&
         (!q || x.name.toLowerCase().includes(q) || (x.dept || "").toLowerCase().includes(q) || (x.designation || "").toLowerCase().includes(q))
       );
 
       const groups = new Map();
       ordered.forEach((item) => {
-        const gKey = getItemText(item, "dept") || (currentLang === "en" ? "Other Faculty" : "অন্যান্য");
-        if (!groups.has(gKey)) groups.set(gKey, []);
-        groups.get(gKey).push(item);
+        const rawDept = String(item.dept || "").trim();
+        const dispDept = getItemText(item, "dept") || (currentLang === "en" ? "Other Faculty" : "অন্যান্য");
+        const key = rawDept || "__other__";
+        if (!groups.has(key)) groups.set(key, { rawName: rawDept, dispName: dispDept, items: [] });
+        groups.get(key).items.push(item);
       });
 
       const box = document.getElementById("all-teachers-modal-grid");
       if (!ordered.length) {
         box.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8 edu-subtle rounded-2xl">কোনো শিক্ষক পাওয়া যায়নি</p>`;
-      } else if (groups.size > 1 && !activeCatObj) {
-        box.innerHTML = [...groups.entries()].map(([gName, items]) => `
-          <div class="space-y-2.5">
-            <p class="text-xs font-bold brand-text px-1">${_escHtml(gName)} • ${fmtNum(items.length)}</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${items.map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")}</div>
-          </div>
-        `).join("");
       } else {
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ordered.map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")}</div>`;
+        const entries = [...groups.values()];
+        const showHeaders = entries.length > 1 || Boolean(entries[0] && getScopeActionForGroupName(entries[0].rawName));
+        if (showHeaders) {
+          box.innerHTML = entries.map((grp) => {
+            const action = getScopeActionForGroupName(grp.rawName);
+            return `
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <p class="text-xs sm:text-sm font-bold brand-text truncate">${_escHtml(grp.dispName)} • ${fmtNum(grp.items.length)}</p>
+                  ${renderGroupJumpButtonHtml(action)}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${grp.items.map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")}</div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ordered.map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")}</div>`;
+        }
       }
       if (window.lucide) lucide.createIcons();
       initFadeImages();
@@ -9625,18 +9673,6 @@
 
     let gallerySlideIdx = 0, galleryAutoTimer = null, galleryPaused = false;
 
-    function getFilteredGalleryEntries() {
-      return (state.gallery || [])
-        .map((g, origIdx) => ({ g, origIdx }))
-        .filter(({ g }) => itemMatchesGalleryCat(g, activeGalleryCatFilter));
-    }
-
-    function setHomeGalleryCat(catId) {
-      activeGalleryCatFilter = catId || "সব";
-      gallerySlideIdx = 0;
-      renderGallerySection();
-    }
-
     function renderGallerySection() {
       clearInterval(galleryAutoTimer);
       if (_galleryObserver) { _galleryObserver.disconnect(); _galleryObserver = null; }
@@ -9671,27 +9707,6 @@
       document.getElementById("gtab-photo").className = activeGalleryTab === "photo" ? "px-3.5 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
       document.getElementById("gtab-video").className = activeGalleryTab === "video" ? "px-3.5 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
 
-      // Gallery Category Filter Bar + Right-Side Direct Screen Button
-      const allGalCats = getPortalScopeCategories(true);
-      const hasGeneralItems = [...(state.gallery || []), ...(state.videos || [])].some((x) => normalizeGalleryCategoryId(x.category) === "general");
-      const galCats = allGalCats.filter((c) => c.id !== "general" || hasGeneralItems);
-      if (activeGalleryCatFilter !== "সব" && !galCats.some((c) => c.id === activeGalleryCatFilter)) activeGalleryCatFilter = "সব";
-      const catBar = document.getElementById("gallery-cat-bar");
-      if (catBar) {
-        catBar.classList.toggle("hidden", !galCats.length);
-        if (galCats.length) {
-          const allAction = (state.departments || []).length
-            ? { label: currentLang === "en" ? "All Departments" : (currentLang === "ar" ? "جميع الأقسام" : "বিভাগসমূহ দেখুন"), fn: "navigatePortalScopeTarget('departments_all')" }
-            : null;
-          catBar.innerHTML = renderScopeFilterBarHtml({
-            categories: galCats,
-            activeId: activeGalleryCatFilter,
-            onSelectCode: "setHomeGalleryCat('__CAT__')",
-            fallbackAllAction: allAction
-          });
-        }
-      }
-
       const pGrid = document.getElementById("gallery-grid"), vGrid = document.getElementById("video-gallery-grid");
       pGrid.classList.toggle("hidden", activeGalleryTab !== "photo");
       vGrid.classList.toggle("hidden", activeGalleryTab !== "video");
@@ -9705,7 +9720,7 @@
           }, { threshold: 0.15 });
           _galleryObserver.observe(pGrid);
         }
-        if (getFilteredGalleryEntries().length > 1) {
+        if (state.gallery.length > 1) {
           galleryAutoTimer = setInterval(() => {
             const modalOpen = !document.getElementById("universal-modal")?.classList.contains("hidden")
               || !document.getElementById("admin-panel-modal")?.classList.contains("hidden")
@@ -9717,8 +9732,7 @@
         }
       }
       if (hasVideos) {
-        const filtVids = (state.videos || []).filter((v) => itemMatchesGalleryCat(v, activeGalleryCatFilter));
-        vGrid.innerHTML = filtVids.length ? filtVids.slice(0, 4).map((v) => {
+        vGrid.innerHTML = state.videos.slice(0, 4).map((v) => {
           const yt = extractYouTubeId(v.url);
           const thumb = yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
           return `
@@ -9727,14 +9741,14 @@
             <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors flex items-center justify-center"><span class="w-12 h-12 rounded-full brand-bg text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></div>
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3"><p class="text-xs font-semibold text-white truncate">${getItemText(v, "title")}</p></div>
           </button>`;
-        }).join("") : `<div class="col-span-full edu-card rounded-3xl p-6 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ভিডিও নেই</div>`;
+        }).join("");
       }
       if (window.lucide) lucide.createIcons();
     }
 
     let gallerySlideDir = 1;
     function stepGalleryCarousel(dir) {
-      const len = getFilteredGalleryEntries().length; if (!len) return;
+      const len = state.gallery.length; if (!len) return;
       gallerySlideDir = dir >= 0 ? 1 : -1;
       gallerySlideIdx = (gallerySlideIdx + dir + len) % len;
       renderGalleryCarouselStage(true);
@@ -9742,23 +9756,19 @@
 
     function renderGalleryCarouselStage(animate = false) {
       const pGrid = document.getElementById("gallery-grid"); if (!pGrid) return;
-      const entries = getFilteredGalleryEntries();
-      if (!entries.length) {
-        pGrid.innerHTML = `<div class="edu-card rounded-3xl p-8 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ছবি যুক্ত করা হয়নি</div>`;
-        return;
-      }
-      const len = entries.length;
+      const list = state.gallery || [];
+      if (!list.length) return;
+      const len = list.length;
       gallerySlideIdx = gallerySlideIdx % len;
       const indices = len === 1 ? [0] : (len === 2 ? [gallerySlideIdx, (gallerySlideIdx + 1) % 2] : [(gallerySlideIdx - 1 + len) % len, gallerySlideIdx, (gallerySlideIdx + 1) % len]);
 
-      const cardHtml = (posIdx, isCenter) => {
-        const { g, origIdx } = entries[posIdx];
-        const rk = "gal_" + (g.id || origIdx);
+      const cardHtml = (idx, isCenter) => {
+        const g = list[idx];
+        const rk = "gal_" + (g.id || idx);
         return `
-          <div onclick="openGalleryLightbox(${origIdx})" class="uz-gal-card ${isCenter ? 'uz-gal-center' : 'uz-gal-side hidden sm:flex'} edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
-            <div class="relative aspect-[4/3] overflow-hidden edu-subtle">
+          <div onclick="openGalleryLightbox(${idx})" class="uz-gal-card ${isCenter ? 'uz-gal-center' : 'uz-gal-side hidden sm:flex'} edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
+            <div class="aspect-[4/3] overflow-hidden edu-subtle">
               <img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" />
-              ${g.category && normalizeGalleryCategoryId(g.category) !== "general" ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-bold">${_escHtml(getGalleryCategoryLabel(g.category))}</span>` : ""}
             </div>
             <div class="uz-gal-caption-bar px-3.5 flex items-center justify-between gap-2">
               <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1 leading-snug">${getItemText(g, "title")}</p>
@@ -9814,45 +9824,78 @@
       `);
     }
 
-    function openAllGalleryModal(initialCat = "") {
-      activeAllGalleryCatFilter = initialCat || activeGalleryCatFilter || "সব";
-      openSubpageOverlay(getSectionTitle("gallery"), `
-        <div class="space-y-5">
-          <div id="all-gallery-cat-bar" class="flex flex-wrap items-center justify-between gap-2.5"></div>
-          <div id="all-gallery-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
-      `);
-      renderAllGallerySubpageGrid();
-    }
+    function openAllGalleryModal() {
+      const allCats = getPortalScopeCategories(true);
+      const catById = new Map(allCats.map((c) => [c.id, c]));
+      const buckets = new Map();
+      (state.gallery || []).forEach((g, origIdx) => {
+        const cid = normalizeGalleryCategoryId(g.category);
+        if (!buckets.has(cid)) buckets.set(cid, []);
+        buckets.get(cid).push({ g, origIdx });
+      });
 
-    function renderAllGallerySubpageGrid() {
-      const cats = getPortalScopeCategories(true);
-      const bar = document.getElementById("all-gallery-cat-bar");
-      if (bar) {
-        bar.innerHTML = renderScopeFilterBarHtml({
-          categories: cats,
-          activeId: activeAllGalleryCatFilter,
-          onSelectCode: "activeAllGalleryCatFilter='__CAT__'; renderAllGallerySubpageGrid();"
-        });
-      }
-      const grid = document.getElementById("all-gallery-items-grid");
-      if (!grid) return;
-      const items = (state.gallery || [])
-        .map((g, origIdx) => ({ g, origIdx }))
-        .filter(({ g }) => itemMatchesGalleryCat(g, activeAllGalleryCatFilter));
-      grid.innerHTML = items.length ? items.map(({ g, origIdx }) => `
+      // Order groups: general first or departments in portal order, then literature, boarding, residential, then general
+      const orderedIds = [
+        ...allCats.filter((c) => c.id !== "general").map((c) => c.id),
+        "general"
+      ].filter((id) => buckets.has(id));
+      // Append any unmatched bucket keys safely
+      buckets.forEach((_, id) => { if (!orderedIds.includes(id)) orderedIds.push(id); });
+
+      const renderPhotoCard = ({ g, origIdx }) => `
         <div onclick="openGalleryLightbox(${origIdx})" class="edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
-          <div class="relative aspect-[4/3] overflow-hidden edu-subtle">
-            <img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" />
-            ${g.category && normalizeGalleryCategoryId(g.category) !== "general" ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-bold">${_escHtml(getGalleryCategoryLabel(g.category))}</span>` : ""}
-          </div>
+          <div class="aspect-[4/3] overflow-hidden edu-subtle"><img src="${g.url}" alt="${_escAttr(g.title || '')}" class="w-full h-full object-cover" /></div>
           <div class="p-3.5 flex items-center justify-between gap-2">
-            <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${getItemText(g, "title")}</p>
+            <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${_escHtml(getItemText(g, "title"))}</p>
             <div class="shrink-0">${renderLoveButtonHtml("gal_" + (g.id || origIdx))}</div>
           </div>
         </div>
-      `).join("") : `<div class="col-span-full edu-card rounded-3xl p-8 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ছবি যুক্ত করা হয়নি</div>`;
-      if (window.lucide) lucide.createIcons();
+      `;
+
+      const onlyGeneral = orderedIds.length === 1 && orderedIds[0] === "general";
+      const photosHtml = onlyGeneral
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${(buckets.get("general") || []).map(renderPhotoCard).join("")}</div>`
+        : orderedIds.map((cid) => {
+            const items = buckets.get(cid) || [];
+            const cat = catById.get(cid);
+            const lbl = cat ? cat.label : getGalleryCategoryLabel(cid);
+            const action = (cat && cat.actionLabel && cat.actionFn) ? { label: cat.actionLabel, fn: cat.actionFn } : null;
+            return `
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 px-1">
+                  <p class="text-sm sm:text-base font-bold brand-text truncate">${_escHtml(lbl)} • ${fmtNum(items.length)}</p>
+                  ${renderGroupJumpButtonHtml(action)}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map(renderPhotoCard).join("")}</div>
+              </div>
+            `;
+          }).join("");
+
+      const vids = state.videos || [];
+      const videosHtml = vids.length ? `
+        <div class="space-y-3 pt-2">
+          <p class="text-sm sm:text-base font-bold brand-text px-1">${t("tab_videos")} • ${fmtNum(vids.length)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${vids.map((v) => {
+              const yt = extractYouTubeId(v.url);
+              const thumb = yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
+              return `
+                <button type="button" onclick="openVideoModal('${v.url.replace(/'/g, "\\'")}', '${v.title.replace(/'/g, "\\'")}')" class="group relative aspect-video rounded-2xl overflow-hidden edu-subtle cursor-pointer text-start border border-zinc-200 dark:border-zinc-800">
+                  ${thumb ? `<img src="${thumb}" alt="${_escAttr(v.title || '')}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />` : `<div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-500"><i data-lucide="video" class="w-10 h-10"></i></div>`}
+                  <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors flex items-center justify-center"><span class="w-12 h-12 rounded-full brand-bg text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></div>
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3"><p class="text-xs font-semibold text-white truncate">${_escHtml(getItemText(v, "title"))}</p></div>
+                </button>`;
+            }).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      openSubpageOverlay(getSectionTitle("gallery"), `
+        <div class="space-y-8">
+          ${photosHtml || (!vids.length ? `<div class="edu-card rounded-3xl p-8 text-center text-xs text-zinc-500">কোনো ছবি যুক্ত করা হয়নি</div>` : "")}
+          ${videosHtml}
+        </div>
+      `);
     }
 
     function openVideoModal(url, title) {
@@ -10540,6 +10583,8 @@
             <div class="space-y-2">${b.rules.map((r, i) => `<div class="edu-subtle rounded-2xl p-3 flex gap-2.5 text-xs sm:text-sm"><span class="w-6 h-6 rounded-full brand-soft brand-text text-xs font-bold flex items-center justify-center shrink-0">${fmtNum(i + 1)}</span><span>${typeof r === "object" ? getItemText(r, "text") : r}</span></div>`).join("")}</div>
           </div>
         ` : ""}
+
+        ${renderScopedGallerySectionHtml("boarding", `${getSectionTitle("gallery")} • ${bTitle}`)}
       `);
     }
 
@@ -10633,6 +10678,8 @@
             <div class="space-y-2">${r.rules.map((rl, i) => `<div class="edu-subtle rounded-2xl p-3 flex gap-2.5 text-xs sm:text-sm"><span class="w-6 h-6 rounded-full brand-soft brand-text text-xs font-bold flex items-center justify-center shrink-0">${fmtNum(i + 1)}</span><span>${_escHtml(typeof rl === "object" ? getItemText(rl, "text") : rl)}</span></div>`).join("")}</div>
           </div>
         ` : ""}
+
+        ${renderScopedGallerySectionHtml("residential", `${getSectionTitle("gallery")} • ${rTitle}`)}
       `);
     }
 
@@ -11411,6 +11458,8 @@
     function selectAdminNav(tabId, subKey = "", fromMobileMenu = false) {
       _bulkModeKind = "";
       _bulkSelectedIndices.clear();
+      activeDeptLeadersIdx = -1;
+      activeDeptGalleryIdx = -1;
       activeAdminTab = tabId;
       const subs = getAdminSubItemsFor(tabId);
       if (subKey) {
@@ -12365,6 +12414,16 @@
                   </div>
                   ${renderScopeLeadersManagerHtml("dept", activeDeptLeadersIdx, isMad)}
                 </div>
+              ` : activeDeptAdminTab === "depts" && activeDeptGalleryIdx >= 0 && state.departments[activeDeptGalleryIdx] ? `
+                <div class="space-y-4">
+                  <div class="edu-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <button type="button" onclick="activeDeptGalleryIdx=-1; renderAdminBody();" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">← ফিরে যান</button>
+                      <span class="font-bold text-sm brand-text truncate">${_escHtml(state.departments[activeDeptGalleryIdx].name)} • গ্যালারি</span>
+                    </div>
+                  </div>
+                  ${renderScopedAdminGalleryManagerHtml("dept:" + String(state.departments[activeDeptGalleryIdx].name || "").trim(), state.departments[activeDeptGalleryIdx].name)}
+                </div>
               ` : `
               ${sessionRole === "moderator" ? (() => {
                 const _allowedDns = getModAllowedDeptNames();
@@ -12382,6 +12441,7 @@
                         </div>
                         <div class="flex flex-wrap gap-1.5 shrink-0">
                           <button type="button" onclick="activeDeptLeadersIdx=${i}; renderAdminBody();" class="px-3 py-1.5 rounded-full brand-soft brand-text font-semibold cursor-pointer">দায়িত্বশীল</button>
+                          <button type="button" onclick="activeDeptGalleryIdx=${i}; renderAdminBody();" class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি</button>
                           <button type="button" onclick="openAdminEditPopup('dept', ${i})" class="px-3.5 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">বিভাগ এডিট</button>
                         </div>
                       </div>`;
@@ -12444,6 +12504,7 @@
                         </div>
                         <div class="flex flex-wrap gap-1.5 shrink-0">
                           <button type="button" onclick="activeDeptLeadersIdx=${i}; renderAdminBody();" class="px-3 py-1 rounded-full brand-soft brand-text font-semibold cursor-pointer">দায়িত্বশীল</button>
+                          <button type="button" onclick="activeDeptGalleryIdx=${i}; renderAdminBody();" class="px-2.5 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি</button>
                           <button type="button" onclick="openAdminEditPopup('dept', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button>
                           <button type="button" onclick="softDeleteItem('departments', ${i}, 'বিভাগ')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
                         </div>
@@ -12612,7 +12673,7 @@
             ` : ""}
 
             ${activeAcademicAdminSubTab === "literature" ? `
-              ${renderInnerToggle([["posts", isMad ? "লেখা ও দেয়ালিকা" : "সাহিত্য ও ম্যাগাজিন"], ["council", "সাব-হিরো ও সংস্করণ"], ["leaders", isMad ? "জিম্মাদার ও সহকারী" : "আহ্বায়ক ও সহকারী"]], activeLitAdminTab, "activeLitAdminTab")}
+              ${renderInnerToggle([["posts", isMad ? "লেখা ও দেয়ালিকা" : "সাহিত্য ও ম্যাগাজিন"], ["council", "সাব-হিরো ও সংস্করণ"], ["leaders", isMad ? "জিম্মাদার ও সহকারী" : "আহ্বায়ক ও সহকারী"], ["gallery", "গ্যালারি ও ছবি"]], activeLitAdminTab, "activeLitAdminTab")}
 
               ${activeLitAdminTab === "council" ? `
                 ${renderAdminLangSwitcherBar()}
@@ -12645,7 +12706,7 @@
                     </div>
                   </div>
                 </div>
-              ` : activeLitAdminTab === "leaders" ? renderScopeLeadersManagerHtml("literature", -1, isMad) : `
+              ` : activeLitAdminTab === "leaders" ? renderScopeLeadersManagerHtml("literature", -1, isMad) : activeLitAdminTab === "gallery" ? renderScopedAdminGalleryManagerHtml("literature", isMad ? "সাহিত্য পরিষদ" : "সাহিত্য ও ম্যাগাজিন") : `
                 <div class="space-y-4">
                   <form onsubmit="saveLiteratureItem(event)" class="edu-subtle rounded-2xl p-4 space-y-3 text-xs">
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -13081,7 +13142,7 @@
                 <input dir="${editDir}" value="${String(getAdminFieldVal('boardingTitle', sm.boarding.title)).replace(/"/g, '&quot;')}" oninput="setAdminFieldVal('boardingTitle', this.value, (v)=>{ state.specialModules.boarding.title=v; })" placeholder="বোর্ডিং শিরোনাম" class="edu-input px-3 py-2 rounded-xl" />
               </div>
 
-              ${renderInnerToggle([["meals", "৭ দিনের খাবার"], ["info", "সাব-হিরো ও তথ্য"], ["leaders", isMad ? "জিম্মাদার ও সহকারী" : "সুপার ও সহকারী"], ["cooks", "বাবুর্চি"], ["rules", isMad ? "খোরাকি ও নিয়ম" : "হোস্টেল ফি ও নিয়ম"]], activeBoardingAdminTab, "activeBoardingAdminTab")}
+              ${renderInnerToggle([["meals", "৭ দিনের খাবার"], ["info", "সাব-হিরো ও তথ্য"], ["leaders", isMad ? "জিম্মাদার ও সহকারী" : "সুপার ও সহকারী"], ["cooks", "বাবুর্চি"], ["rules", isMad ? "খোরাকি ও নিয়ম" : "হোস্টেল ফি ও নিয়ম"], ["gallery", "গ্যালারি ও ছবি"]], activeBoardingAdminTab, "activeBoardingAdminTab")}
 
               ${activeBoardingAdminTab === "meals" ? `
                 ${renderCsvToolbarHtml("meals", "CSV দিয়ে একসাথে ৭ দিনের খাবার তালিকা যুক্ত করুন")}
@@ -13119,6 +13180,8 @@
               ` : ""}
 
               ${activeBoardingAdminTab === "leaders" ? renderScopeLeadersManagerHtml("boarding", -1, isMad) : ""}
+
+              ${activeBoardingAdminTab === "gallery" ? renderScopedAdminGalleryManagerHtml("boarding", isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস") : ""}
 
               ${activeBoardingAdminTab === "cooks" ? `
                 ${(() => {
@@ -13195,7 +13258,7 @@
                 <input dir="${editDir}" value="${String(getAdminFieldVal('residentialTitle', resMod.title)).replace(/"/g, '&quot;')}" oninput="setAdminFieldVal('residentialTitle', this.value, (v)=>{ state.specialModules.residential.title=v; })" placeholder="আবাসিক শিরোনাম" class="edu-input px-3 py-2 rounded-xl" />
               </div>
 
-              ${renderInnerToggle([["info", "সাব-হিরো ও তথ্য"], ["leaders", isMad ? "দায়িত্বশীল (দারুল ইকামা)" : "সুপার ও সহকারী"], ["staff", isMad ? "খাদেম ও স্টাফ" : "হোস্টেল স্টাফ"], ["rules", "বিবরণ, ছুটি ও নিয়ম"]], activeResidentialAdminTab, "activeResidentialAdminTab")}
+              ${renderInnerToggle([["info", "সাব-হিরো ও তথ্য"], ["leaders", isMad ? "দায়িত্বশীল (দারুল ইকামা)" : "সুপার ও সহকারী"], ["staff", isMad ? "খাদেম ও স্টাফ" : "হোস্টেল স্টাফ"], ["rules", "বিবরণ, ছুটি ও নিয়ম"], ["gallery", "গ্যালারি ও ছবি"]], activeResidentialAdminTab, "activeResidentialAdminTab")}
 
               ${activeResidentialAdminTab === "info" ? `
                 <div class="space-y-4 text-xs">
@@ -13216,6 +13279,8 @@
               ` : ""}
 
               ${activeResidentialAdminTab === "leaders" ? renderScopeLeadersManagerHtml("residential", -1, isMad) : ""}
+
+              ${activeResidentialAdminTab === "gallery" ? renderScopedAdminGalleryManagerHtml("residential", isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস") : ""}
 
               ${activeResidentialAdminTab === "staff" ? `
                 ${(() => {
