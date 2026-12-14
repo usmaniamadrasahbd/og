@@ -779,6 +779,55 @@
       padding-bottom: 2.5rem !important;
     }
 
+    /* Unified Material 3 Curved Top Bar for Admin Panel in PWA App Mode (Matches Home Top Bar) */
+    html.uz-pwa-mode #admin-panel-shell {
+      background-color: var(--pwa-bar-bg) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html.uz-pwa-mode #admin-panel-topbar {
+      height: 56px;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      background-color: var(--pwa-bar-bg) !important;
+      border-bottom: none !important;
+      position: relative;
+      z-index: 40;
+      overflow: visible;
+    }
+    html.uz-pwa-mode #admin-panel-topbar::before,
+    html.uz-pwa-mode #admin-panel-topbar::after {
+      content: "";
+      position: absolute;
+      top: 55.5px;
+      width: 26px;
+      height: 26.5px;
+      pointer-events: none;
+      z-index: 41;
+    }
+    html.uz-pwa-mode #admin-panel-topbar::before {
+      left: 0;
+      background: radial-gradient(circle at 100% 100%, transparent 25.5px, var(--pwa-bar-bg, #EEF0F3) 26px);
+    }
+    html.uz-pwa-mode #admin-panel-topbar::after {
+      right: 0;
+      background: radial-gradient(circle at 0 100%, transparent 25.5px, var(--pwa-bar-bg, #EEF0F3) 26px);
+    }
+    html.uz-pwa-mode #admin-body-sheet {
+      background-color: var(--bg-canvas);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      overflow: hidden;
+    }
+    html.uz-pwa-mode #admin-tab-body {
+      padding-top: 1.15rem !important;
+    }
+    .uz-scope-jump-btn:hover {
+      background: var(--brand-fill, var(--brand)) !important;
+      color: var(--brand-contrast, #FFFFFF) !important;
+      border-color: var(--brand) !important;
+    }
+
     /* Curved Top Sheet Scroll Effect (Permanent Concave Downward Corners on Top Bar) */
     html.uz-pwa-mode {
       --pwa-bar-bg: #EEF0F3;
@@ -1464,6 +1513,7 @@
             <h2 id="title-teachers" class="uz-sec-heading text-2xl sm:text-3xl font-bold">শিক্ষক-শিক্ষিকামণ্ডলী</h2>
             <button type="button" id="teachers-see-all-btn" onclick="openAllTeachersModal()" data-i18n="see_all_people" class="hidden px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] text-xs font-bold cursor-pointer">সবাইকে দেখুন</button>
           </div>
+          <div id="teachers-cat-bar" class="hidden flex flex-wrap items-center justify-between gap-2.5"></div>
           <div id="teachers-grid" class="uz-mobile-swipe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </section>
 
@@ -1504,6 +1554,7 @@
                 <button type="button" id="gallery-see-all-btn" onclick="openAllGalleryModal()" data-i18n="see_all_gallery" class="hidden px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-bold cursor-pointer">সব দেখুন</button>
               </div>
             </div>
+            <div id="gallery-cat-bar" class="hidden flex flex-wrap items-center justify-between gap-2.5"></div>
             <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
             <div id="video-gallery-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
           </div>
@@ -1698,7 +1749,7 @@
 
       <!-- Main Right Workspace (Full-Screen on Mobile with Back Header) -->
       <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div class="px-3.5 sm:px-5 py-3 border-b border-zinc-200 dark:border-[#1F1F24] flex items-center justify-between gap-2 shrink-0">
+        <div id="admin-panel-topbar" class="px-3.5 sm:px-5 py-3 border-b border-zinc-200 dark:border-[#1F1F24] flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <button type="button" id="admin-mobile-back-btn" onclick="adminMobileGoBack()" aria-label="ফিরে যান" class="hidden sm:hidden w-8 h-8 rounded-full edu-subtle items-center justify-center cursor-pointer shrink-0">
               <i data-lucide="arrow-left" class="w-4 h-4 brand-text"></i>
@@ -1717,8 +1768,10 @@
           </div>
         </div>
 
-        <div id="admin-sub-banner" class="hidden px-3.5 sm:px-5 pt-2.5 shrink-0"></div>
-        <div id="admin-tab-body" class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5"></div>
+        <div id="admin-body-sheet" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div id="admin-sub-banner" class="hidden px-3.5 sm:px-5 pt-2.5 shrink-0"></div>
+          <div id="admin-tab-body" class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2837,7 +2890,7 @@
     function safeSSSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
     let state = null, isSamplePreview = false, currentLang = safeLSGet("campus_lang", "bn");
     let sessionRole = null, sessionUser = null;
-    let activeNoticeFilter = "সব", activeTeacherFilter = "সব", activeGalleryTab = "photo", activeAcademicTab = "routine", activeLitFilter = "সব", activeLitLangFilter = "all";
+    let activeNoticeFilter = "সব", activeTeacherFilter = "সব", activeHomeTeacherCat = "সব", activeModalTeacherCat = "সব", activeGalleryCatFilter = "সব", activeAllGalleryCatFilter = "সব", activeGalleryTab = "photo", activeAcademicTab = "routine", activeLitFilter = "সব", activeLitLangFilter = "all";
     let activeAdminTab = "home", activeInstSubTab = "info", activePeopleSubTab = "teachers", activeAcademicAdminSubTab = "notices", activeResultInnerTab = "students", activeSpecialSubTab = "feedback";
     let activeStudentClassFilter = "", activeResultClassFilter = "", activeRoutineClassFilter = "";
     let activeTeacherSearch = "", activeStudentSearch = "", activeResultSearch = "";
@@ -3020,8 +3073,10 @@
           floatingContact: true,
           pardaMode: false,
           hijriDate: m,
-          alumniEnabled: false
+          alumniEnabled: false,
+          boardLinks: true
         },
+        boardLinks: (meta.links || []).map((l) => ({ title: l.title, url: l.url })),
         examTypes: [...DEFAULT_EXAM_TYPES],
         classList: [...meta.defaultClasses],
         features: [],
@@ -3106,6 +3161,11 @@
       s.subscription = { plan: "free", expiresAt: "", contactNote: "", lockOnExpiry: false, ...(raw?.subscription || {}) };
       if (!Array.isArray(s.alumni)) s.alumni = s.officeTools?.alumni || [];
       if (!Array.isArray(s.customLinks)) s.customLinks = [];
+      if (typeof s.visibility.boardLinks === "undefined") s.visibility.boardLinks = true;
+      if (!Array.isArray(s.boardLinks)) {
+        const _bm = INSTITUTION_META[s.type] || INSTITUTION_META.qawmi;
+        s.boardLinks = (_bm.links || []).map((l) => ({ title: l.title, url: l.url }));
+      }
       if (!s.translations || typeof s.translations !== "object") s.translations = { en: {}, ar: {}, ur: {}, hi: {} };
       ["en", "ar", "ur", "hi"].forEach((lc) => { if (!s.translations[lc] || typeof s.translations[lc] !== "object") s.translations[lc] = {}; });
       if (!s.langSettings || typeof s.langSettings !== "object") {
@@ -3961,11 +4021,82 @@
       try {
         const pid = getActivePortalId();
         const portalRef = fbDb.collection("campus_portals").doc(pid);
-        const payload = JSON.parse(JSON.stringify(state));
+        let payload = JSON.parse(JSON.stringify(state));
         delete payload.firebaseConfig; delete payload.driveWebhook;
 
-        const canSyncStudents = _cloudStudentsLoaded || !state.subCollectionMode;
-        const canSyncResults = _cloudResultsLoaded || !state.subCollectionMode;
+        // Safe Partial Merge for Moderators: preserve concurrent changes made by Admin or other Moderators
+        if (sessionRole === "moderator") {
+          try {
+            const curSnap = await portalRef.get();
+            if (curSnap.exists && curSnap.data()?.payload) {
+              const merged = JSON.parse(JSON.stringify(curSnap.data().payload));
+              const scopes = getModeratorScopes(sessionUser);
+              if (scopes.includes("notices")) {
+                merged.notices = payload.notices;
+                merged.downloads = payload.downloads;
+                merged.notificationsFeed = payload.notificationsFeed;
+              }
+              if (scopes.includes("routine")) {
+                merged.routine = payload.routine;
+                merged.examRoutine = payload.examRoutine;
+                merged.holidays = payload.holidays;
+                merged.routinePeriods = payload.routinePeriods;
+                merged.calendarEvents = payload.calendarEvents;
+              }
+              if (scopes.includes("literature")) {
+                merged.literature = payload.literature;
+                merged.literatureCouncil = payload.literatureCouncil;
+              }
+              if (scopes.includes("boarding")) {
+                if (!merged.specialModules) merged.specialModules = {};
+                merged.specialModules.boarding = payload.specialModules?.boarding;
+              }
+              if (scopes.includes("residential")) {
+                if (!merged.specialModules) merged.specialModules = {};
+                merged.specialModules.residential = payload.specialModules?.residential;
+              }
+              if (scopes.includes("qa")) {
+                if (!merged.specialModules) merged.specialModules = {};
+                merged.specialModules.qa = payload.specialModules?.qa;
+              }
+              const allowedDepts = getModAllowedDeptNames();
+              if (allowedDepts.length && Array.isArray(payload.departments)) {
+                if (!Array.isArray(merged.departments)) merged.departments = [];
+                allowedDepts.forEach((dn) => {
+                  const localD = payload.departments.find((d) => String(d.name || "").trim() === dn);
+                  if (!localD) return;
+                  const rIdx = merged.departments.findIndex((d) => String(d.name || "").trim() === dn);
+                  if (rIdx >= 0) merged.departments[rIdx] = localD;
+                });
+              }
+              if (scopes.includes("gallery")) {
+                const galScopes = getModAllowedGalleryScopeIds();
+                if (!galScopes) {
+                  merged.gallery = payload.gallery;
+                  merged.videos = payload.videos;
+                } else {
+                  const otherG = (merged.gallery || []).filter((g) => !galScopes.includes(normalizeGalleryCategoryId(g.category)));
+                  const myG = (payload.gallery || []).filter((g) => galScopes.includes(normalizeGalleryCategoryId(g.category)));
+                  merged.gallery = [...myG, ...otherG];
+                  const otherV = (merged.videos || []).filter((v) => !galScopes.includes(normalizeGalleryCategoryId(v.category)));
+                  const myV = (payload.videos || []).filter((v) => galScopes.includes(normalizeGalleryCategoryId(v.category)));
+                  merged.videos = [...myV, ...otherV];
+                }
+              }
+              if (Array.isArray(payload.activityLog) && payload.activityLog.length) {
+                const existingLogs = Array.isArray(merged.activityLog) ? merged.activityLog : [];
+                const seen = new Set(existingLogs.map((x) => `${x.time}|${x.actor}|${x.action}`));
+                const freshLogs = payload.activityLog.filter((x) => !seen.has(`${x.time}|${x.actor}|${x.action}`));
+                merged.activityLog = [...freshLogs, ...existingLogs].slice(0, 40);
+              }
+              payload = merged;
+            }
+          } catch (mergeErr) {}
+        }
+
+        const modAllowResults = sessionRole !== "moderator" || hasModScope("results");
+        const canSyncStudents = modAllowResults && (_cloudStudentsLoaded || !state.subCollectionMode);
+        const canSyncResults = modAllowResults && (_cloudResultsLoaded || !state.subCollectionMode);
         const ops = [];
         const nowTs = Date.now();
 
@@ -5789,6 +5920,17 @@
                 </div>
               </div>
             `).join("") || `<p class="text-center text-zinc-500 py-8 edu-card rounded-3xl text-sm">${t("acc_no_students")}</p>`}
+          </div>
+
+          <div class="edu-card rounded-3xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-2xl brand-soft brand-text flex items-center justify-center shrink-0"><i data-lucide="sliders" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <p class="font-bold text-sm truncate">অ্যাডমিন ও মডারেটর প্যানেল</p>
+                <p class="text-[11px] text-zinc-500 truncate">প্রতিষ্ঠান ও দায়িত্বপ্রাপ্ত অংশ পরিচালনা করুন</p>
+              </div>
+            </div>
+            <button type="button" onclick="openAppStaffPanel()" class="px-4 py-2 rounded-full brand-bg text-white text-xs font-bold cursor-pointer shrink-0 shadow-sm">প্রবেশ</button>
           </div>
         `;
       } else if (_activePwaTab === "notifications") {
@@ -9074,29 +9216,232 @@
         .map((x) => x.item);
     }
 
+    // =====================================================================
+    // SHARED CATEGORY FILTER + DIRECT-SCREEN JUMP ENGINE (GALLERY & TEACHERS)
+    // =====================================================================
+    function getPortalScopeCategories(includeGeneral = false) {
+      const cats = [];
+      const isMad = isMadrasahType(state.type);
+      (state.departments || []).forEach((d, idx) => {
+        const rawName = String(d.name || "").trim();
+        if (!rawName) return;
+        const disp = getItemText(d, "name") || rawName;
+        cats.push({
+          id: "dept:" + rawName,
+          type: "dept",
+          deptIdx: idx,
+          rawName,
+          label: disp,
+          actionLabel: currentLang === "en" ? "View Dept" : (currentLang === "ar" ? "عرض القسم" : "বিভাগ দেখুন"),
+          actionFn: `navigatePortalScopeTarget('dept', ${idx})`
+        });
+      });
+      if (state.visibility.literature !== false) {
+        const litTitle = getSectionTitle("literature");
+        cats.push({
+          id: "literature",
+          type: "literature",
+          rawName: "সাহিত্য পরিষদ",
+          label: isMad && currentLang === "bn" ? "সাহিত্য পরিষদ" : litTitle,
+          actionLabel: currentLang === "en" ? "View Literature" : (currentLang === "ar" ? "عرض الأدب" : (isMad ? "সাহিত্য পরিষদ দেখুন" : "সাহিত্য দেখুন")),
+          actionFn: `navigatePortalScopeTarget('literature')`
+        });
+      }
+      if (state.specialModules?.boarding?.enabled) {
+        const bdTitle = getTVal("boardingTitle", state.specialModules.boarding.title || (isMad ? "বোর্ডিং" : "ছাত্রাবাস"));
+        cats.push({
+          id: "boarding",
+          type: "boarding",
+          rawName: "বোর্ডিং",
+          label: currentLang === "bn" ? (isMad ? "বোর্ডিং" : bdTitle) : bdTitle,
+          actionLabel: currentLang === "en" ? "View Boarding" : (currentLang === "ar" ? "عرض السكن" : "বোর্ডিং দেখুন"),
+          actionFn: `navigatePortalScopeTarget('boarding')`
+        });
+      }
+      if (state.specialModules?.residential?.enabled) {
+        const resTitle = getTVal("residentialTitle", state.specialModules.residential.title || t("res_title"));
+        cats.push({
+          id: "residential",
+          type: "residential",
+          rawName: "আবাসিক",
+          label: currentLang === "bn" ? "আবাসিক" : resTitle,
+          actionLabel: currentLang === "en" ? "View Residential" : (currentLang === "ar" ? "عرض دار الإقامة" : "আবাসিক দেখুন"),
+          actionFn: `navigatePortalScopeTarget('residential')`
+        });
+      }
+      if (includeGeneral) {
+        cats.push({
+          id: "general",
+          type: "general",
+          rawName: "সাধারণ",
+          label: currentLang === "en" ? "Campus & Events" : (currentLang === "ar" ? "عام وفعاليات" : "সাধারণ ও অনুষ্ঠান"),
+          actionLabel: "",
+          actionFn: ""
+        });
+      }
+      return cats;
+    }
+
+    function navigatePortalScopeTarget(type, deptIdx = -1) {
+      closeUniversalModal();
+      closeSubpageOverlay();
+      if (type === "dept" && deptIdx >= 0) openDepartmentSubpage(deptIdx);
+      else if (type === "literature") openAllLiteratureModal();
+      else if (type === "boarding") openServiceModal("boarding");
+      else if (type === "residential") openServiceModal("residential");
+      else if (type === "departments_all") {
+        if (isStandaloneAppMode()) selectPwaNavTab("departments");
+        else document.getElementById("departments")?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function normalizeGalleryCategoryId(rawCat) {
+      const s = String(rawCat || "").trim();
+      if (!s || s === "general" || s === "সাধারণ" || s === "সাধারণ ও অনুষ্ঠান" || s === "ক্যাম্পাস") return "general";
+      if (s === "literature" || s.includes("সাহিত্য")) return "literature";
+      if (s === "boarding" || s.includes("বোর্ডিং")) return "boarding";
+      if (s === "residential" || s.includes("আবাসিক") || s.includes("ইকামা")) return "residential";
+      if (s.startsWith("dept:")) return s;
+      const matchDept = (state.departments || []).find((d) => {
+        const dn = String(d.name || "").trim();
+        return dn && (dn === s || dn.toLowerCase() === s.toLowerCase() || s.toLowerCase().includes(dn.slice(0, 5).toLowerCase()));
+      });
+      return matchDept ? ("dept:" + String(matchDept.name || "").trim()) : "general";
+    }
+
+    function getGalleryCategoryLabel(rawCat) {
+      const nid = normalizeGalleryCategoryId(rawCat);
+      const found = getPortalScopeCategories(true).find((c) => c.id === nid);
+      return found ? found.label : (currentLang === "en" ? "Campus" : "সাধারণ");
+    }
+
+    function itemMatchesGalleryCat(item, activeCatId) {
+      if (!activeCatId || activeCatId === "সব") return true;
+      return normalizeGalleryCategoryId(item?.category) === activeCatId;
+    }
+
+    function _leaderNamesSetForScope(scopeType) {
+      const names = new Set();
+      const addFrom = (obj) => {
+        if (!obj) return;
+        if (obj.headName) names.add(String(obj.headName).trim().toLowerCase());
+        if (obj.assistantName) names.add(String(obj.assistantName).trim().toLowerCase());
+        (obj.leaders || []).forEach((l) => { if (l && l.name) names.add(String(l.name).trim().toLowerCase()); });
+      };
+      if (scopeType === "literature") addFrom(state.literatureCouncil);
+      else if (scopeType === "boarding") addFrom(state.specialModules?.boarding);
+      else if (scopeType === "residential") addFrom(state.specialModules?.residential);
+      return names;
+    }
+
+    function teacherMatchesScopeCat(tItem, catObj) {
+      if (!catObj || catObj === "সব") return true;
+      const td = String(tItem.dept || "").trim().toLowerCase();
+      const tn = String(tItem.name || "").trim().toLowerCase();
+      const tScopes = Array.isArray(tItem.scopes) ? tItem.scopes : [];
+      if (tScopes.includes(catObj.id)) return true;
+      if (catObj.type === "dept") {
+        const dn = String(catObj.rawName || "").trim().toLowerCase();
+        if (!dn || !td) return false;
+        return td === dn || td.includes(dn.slice(0, 5)) || dn.includes(td.slice(0, 5));
+      }
+      if (catObj.type === "literature") {
+        if (td.includes("সাহিত্য") || td === "literature") return true;
+        return tn && _leaderNamesSetForScope("literature").has(tn);
+      }
+      if (catObj.type === "boarding") {
+        if (td.includes("বোর্ডিং") || td === "boarding") return true;
+        return tn && _leaderNamesSetForScope("boarding").has(tn);
+      }
+      if (catObj.type === "residential") {
+        if (td.includes("আবাসিক") || td.includes("ইকামা") || td === "residential") return true;
+        return tn && _leaderNamesSetForScope("residential").has(tn);
+      }
+      return false;
+    }
+
+    function renderScopeFilterBarHtml({ categories, activeId, onSelectCode, fallbackAllAction = null }) {
+      if (!categories.length) return "";
+      const activeCat = categories.find((c) => c.id === activeId) || null;
+      const rightAction = (activeCat && activeCat.actionLabel && activeCat.actionFn)
+        ? { label: activeCat.actionLabel, fn: activeCat.actionFn }
+        : fallbackAllAction;
+
+      return `
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
+          <button type="button" onclick="${onSelectCode.replace('__CAT__', 'সব')}" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all shrink-0 ${activeId === 'সব' ? 'brand-bg text-white shadow-sm' : 'edu-card text-zinc-500 hover:border-[var(--brand)] hover:text-[var(--brand)]'}">${t("filter_all")}</button>
+          ${categories.map((c) => {
+            const act = activeId === c.id;
+            const escId = c.id.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+            return `<button type="button" onclick="${onSelectCode.replace('__CAT__', escId)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all shrink-0 ${act ? 'brand-bg text-white shadow-sm' : 'edu-card text-zinc-500 hover:border-[var(--brand)] hover:text-[var(--brand)]'}">${_escHtml(c.label)}</button>`;
+          }).join("")}
+        </div>
+        ${rightAction ? `
+          <button type="button" onclick="${rightAction.fn}" class="uz-scope-jump-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full brand-soft brand-text border brand-border text-xs font-bold transition-all cursor-pointer shrink-0">
+            <span>${_escHtml(rightAction.label)}</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        ` : ""}
+      `;
+    }
+
+    function setHomeTeacherCat(catId) {
+      activeHomeTeacherCat = catId || "সব";
+      renderTeachersGrid();
+    }
+
     function renderTeachersGrid() {
       const sec = document.getElementById("teachers");
       const show = state.visibility.teachers !== false && state.teachers.length > 0;
       sec.classList.toggle("hidden", !show);
       if (!show) return;
       document.getElementById("title-teachers").textContent = getSectionTitle("teachers");
-      const seeBtn = document.getElementById("teachers-see-all-btn");
-      if (seeBtn) seeBtn.classList.toggle("hidden", state.teachers.length <= 4);
+
+      const allCats = getPortalScopeCategories(false);
+      const activeCats = allCats.filter((c) => (state.teachers || []).some((ti) => teacherMatchesScopeCat(ti, c)) || c.type !== "dept");
+      const catsToShow = activeCats.length ? activeCats : allCats;
+      if (activeHomeTeacherCat !== "সব" && !catsToShow.some((c) => c.id === activeHomeTeacherCat)) activeHomeTeacherCat = "সব";
+
+      const catBar = document.getElementById("teachers-cat-bar");
+      if (catBar) {
+        catBar.classList.toggle("hidden", !catsToShow.length);
+        if (catsToShow.length) {
+          const allAction = (state.departments || []).length
+            ? { label: currentLang === "en" ? "All Departments" : (currentLang === "ar" ? "جميع الأقسام" : "বিভাগসমূহ দেখুন"), fn: "navigatePortalScopeTarget('departments_all')" }
+            : null;
+          catBar.innerHTML = renderScopeFilterBarHtml({
+            categories: catsToShow,
+            activeId: activeHomeTeacherCat,
+            onSelectCode: "setHomeTeacherCat('__CAT__')",
+            fallbackAllAction: allAction
+          });
+        }
+      }
 
       const parda = Boolean(state.visibility?.pardaMode);
-      const ordered = getDepartmentOrderedTeachers();
-      document.getElementById("teachers-grid").innerHTML = ordered.slice(0, 4).map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("");
+      const activeCatObj = catsToShow.find((c) => c.id === activeHomeTeacherCat) || null;
+      const ordered = getDepartmentOrderedTeachers().filter((ti) => !activeCatObj || teacherMatchesScopeCat(ti, activeCatObj));
+      const seeBtn = document.getElementById("teachers-see-all-btn");
+      if (seeBtn) seeBtn.classList.toggle("hidden", state.teachers.length <= 4 && ordered.length <= 4);
+
+      const grid = document.getElementById("teachers-grid");
+      grid.innerHTML = ordered.length
+        ? ordered.slice(0, 4).map((item) => renderTeacherCardHtml(item, parda && item.gender === "শিক্ষিকা")).join("")
+        : `<div class="col-span-full edu-card rounded-3xl p-6 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো শিক্ষক যুক্ত করা হয়নি</div>`;
       if (window.lucide) lucide.createIcons();
+      initFadeImages();
     }
 
-    function openAllTeachersModal() {
+    function openAllTeachersModal(initialCat = "") {
       activeTeacherFilter = "সব";
+      activeModalTeacherCat = initialCat || activeHomeTeacherCat || "সব";
       openUniversalModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-lg">${getSectionTitle("teachers")}</h3>
             <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
+          <div id="all-teachers-cat-bar" class="flex flex-wrap items-center justify-between gap-2"></div>
           <div class="flex flex-wrap gap-2">
             <input id="all-teachers-search" oninput="filterAllTeachersModal()" placeholder="${t('btn_search')}" class="edu-input flex-1 px-4 py-2 rounded-full text-xs" />
             <div class="inline-flex p-1 rounded-full edu-subtle">
@@ -9118,8 +9463,27 @@
         const match = (k === "all" && activeTeacherFilter === "সব") || (k === "male" && activeTeacherFilter === "শিক্ষক") || (k === "female" && activeTeacherFilter === "শিক্ষিকা");
         if (el) el.className = match ? "px-3 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
       });
+
+      const cats = getPortalScopeCategories(false);
+      const catBar = document.getElementById("all-teachers-cat-bar");
+      if (catBar) {
+        catBar.classList.toggle("hidden", !cats.length);
+        if (cats.length) {
+          catBar.innerHTML = renderScopeFilterBarHtml({
+            categories: cats,
+            activeId: activeModalTeacherCat,
+            onSelectCode: "activeModalTeacherCat='__CAT__'; filterAllTeachersModal();"
+          });
+        }
+      }
+
+      const activeCatObj = cats.find((c) => c.id === activeModalTeacherCat) || null;
       const parda = Boolean(state.visibility?.pardaMode);
-      const ordered = getDepartmentOrderedTeachers().filter((x) => (activeTeacherFilter === "সব" || x.gender === activeTeacherFilter) && (!q || x.name.toLowerCase().includes(q) || (x.dept || "").toLowerCase().includes(q) || (x.designation || "").toLowerCase().includes(q)));
+      const ordered = getDepartmentOrderedTeachers().filter((x) =>
+        (activeTeacherFilter === "সব" || x.gender === activeTeacherFilter) &&
+        (!activeCatObj || teacherMatchesScopeCat(x, activeCatObj)) &&
+        (!q || x.name.toLowerCase().includes(q) || (x.dept || "").toLowerCase().includes(q) || (x.designation || "").toLowerCase().includes(q))
+      );
 
       const groups = new Map();
       ordered.forEach((item) => {
@@ -9129,7 +9493,9 @@
       });
 
       const box = document.getElementById("all-teachers-modal-grid");
-      if (groups.size > 1) {
+      if (!ordered.length) {
+        box.innerHTML = `<p class="text-center text-xs text-zinc-500 py-8 edu-subtle rounded-2xl">কোনো শিক্ষক পাওয়া যায়নি</p>`;
+      } else if (groups.size > 1 && !activeCatObj) {
         box.innerHTML = [...groups.entries()].map(([gName, items]) => `
           <div class="space-y-2.5">
             <p class="text-xs font-bold brand-text px-1">${_escHtml(gName)} • ${fmtNum(items.length)}</p>
@@ -9259,24 +9625,36 @@
 
     let gallerySlideIdx = 0, galleryAutoTimer = null, galleryPaused = false;
 
+    function getFilteredGalleryEntries() {
+      return (state.gallery || [])
+        .map((g, origIdx) => ({ g, origIdx }))
+        .filter(({ g }) => itemMatchesGalleryCat(g, activeGalleryCatFilter));
+    }
+
+    function setHomeGalleryCat(catId) {
+      activeGalleryCatFilter = catId || "সব";
+      gallerySlideIdx = 0;
+      renderGallerySection();
+    }
+
     function renderGallerySection() {
       clearInterval(galleryAutoTimer);
       if (_galleryObserver) { _galleryObserver.disconnect(); _galleryObserver = null; }
       const sec = document.getElementById("gallery");
-      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
       const hasPhotos = state.gallery.length > 0, hasVideos = (state.videos || []).length > 0;
       const show = state.visibility.gallery !== false && (hasPhotos || hasVideos);
       sec.classList.toggle("hidden", !show);
 
-      // Render Board Links cleanly inside Footer
+      // Render Customizable Board Links cleanly inside Footer
       const ftrWrap = document.getElementById("ftr-board-links-wrap");
       const linksList = document.getElementById("important-links-list");
-      const links = meta.links || [];
+      const links = (state.boardLinks || []).filter((l) => l && l.title && l.url);
+      const showBoardLinks = state.visibility.boardLinks !== false && links.length > 0;
       if (ftrWrap && linksList) {
-        ftrWrap.classList.toggle("hidden", !links.length);
+        ftrWrap.classList.toggle("hidden", !showBoardLinks);
         linksList.innerHTML = links.map((l) => `
-          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors text-xs font-medium">
-            <span>${localizeBoardName(l.title)}</span><i data-lucide="arrow-up-right" class="w-3 h-3 brand-text shrink-0"></i>
+          <a href="${_escAttr(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors text-xs font-medium">
+            <span>${_escHtml(localizeBoardName(l.title))}</span><i data-lucide="arrow-up-right" class="w-3 h-3 brand-text shrink-0"></i>
           </a>
         `).join("");
       }
@@ -9293,6 +9671,27 @@
       document.getElementById("gtab-photo").className = activeGalleryTab === "photo" ? "px-3.5 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
       document.getElementById("gtab-video").className = activeGalleryTab === "video" ? "px-3.5 py-1 rounded-full text-xs font-semibold brand-bg text-white cursor-pointer" : "px-3.5 py-1 rounded-full text-xs font-semibold text-zinc-500 cursor-pointer";
 
+      // Gallery Category Filter Bar + Right-Side Direct Screen Button
+      const allGalCats = getPortalScopeCategories(true);
+      const hasGeneralItems = [...(state.gallery || []), ...(state.videos || [])].some((x) => normalizeGalleryCategoryId(x.category) === "general");
+      const galCats = allGalCats.filter((c) => c.id !== "general" || hasGeneralItems);
+      if (activeGalleryCatFilter !== "সব" && !galCats.some((c) => c.id === activeGalleryCatFilter)) activeGalleryCatFilter = "সব";
+      const catBar = document.getElementById("gallery-cat-bar");
+      if (catBar) {
+        catBar.classList.toggle("hidden", !galCats.length);
+        if (galCats.length) {
+          const allAction = (state.departments || []).length
+            ? { label: currentLang === "en" ? "All Departments" : (currentLang === "ar" ? "جميع الأقسام" : "বিভাগসমূহ দেখুন"), fn: "navigatePortalScopeTarget('departments_all')" }
+            : null;
+          catBar.innerHTML = renderScopeFilterBarHtml({
+            categories: galCats,
+            activeId: activeGalleryCatFilter,
+            onSelectCode: "setHomeGalleryCat('__CAT__')",
+            fallbackAllAction: allAction
+          });
+        }
+      }
+
       const pGrid = document.getElementById("gallery-grid"), vGrid = document.getElementById("video-gallery-grid");
       pGrid.classList.toggle("hidden", activeGalleryTab !== "photo");
       vGrid.classList.toggle("hidden", activeGalleryTab !== "video");
@@ -9306,7 +9705,7 @@
           }, { threshold: 0.15 });
           _galleryObserver.observe(pGrid);
         }
-        if (state.gallery.length > 1) {
+        if (getFilteredGalleryEntries().length > 1) {
           galleryAutoTimer = setInterval(() => {
             const modalOpen = !document.getElementById("universal-modal")?.classList.contains("hidden")
               || !document.getElementById("admin-panel-modal")?.classList.contains("hidden")
@@ -9318,7 +9717,8 @@
         }
       }
       if (hasVideos) {
-        vGrid.innerHTML = state.videos.slice(0, 4).map((v) => {
+        const filtVids = (state.videos || []).filter((v) => itemMatchesGalleryCat(v, activeGalleryCatFilter));
+        vGrid.innerHTML = filtVids.length ? filtVids.slice(0, 4).map((v) => {
           const yt = extractYouTubeId(v.url);
           const thumb = yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
           return `
@@ -9327,13 +9727,14 @@
             <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors flex items-center justify-center"><span class="w-12 h-12 rounded-full brand-bg text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform"><i data-lucide="play" class="w-5 h-5 fill-current"></i></span></div>
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3"><p class="text-xs font-semibold text-white truncate">${getItemText(v, "title")}</p></div>
           </button>`;
-        }).join("");
+        }).join("") : `<div class="col-span-full edu-card rounded-3xl p-6 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ভিডিও নেই</div>`;
       }
+      if (window.lucide) lucide.createIcons();
     }
 
     let gallerySlideDir = 1;
     function stepGalleryCarousel(dir) {
-      const len = state.gallery.length; if (!len) return;
+      const len = getFilteredGalleryEntries().length; if (!len) return;
       gallerySlideDir = dir >= 0 ? 1 : -1;
       gallerySlideIdx = (gallerySlideIdx + dir + len) % len;
       renderGalleryCarouselStage(true);
@@ -9341,19 +9742,23 @@
 
     function renderGalleryCarouselStage(animate = false) {
       const pGrid = document.getElementById("gallery-grid"); if (!pGrid) return;
-      const list = state.gallery || [];
-      if (!list.length) return;
-      const len = list.length;
+      const entries = getFilteredGalleryEntries();
+      if (!entries.length) {
+        pGrid.innerHTML = `<div class="edu-card rounded-3xl p-8 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ছবি যুক্ত করা হয়নি</div>`;
+        return;
+      }
+      const len = entries.length;
       gallerySlideIdx = gallerySlideIdx % len;
       const indices = len === 1 ? [0] : (len === 2 ? [gallerySlideIdx, (gallerySlideIdx + 1) % 2] : [(gallerySlideIdx - 1 + len) % len, gallerySlideIdx, (gallerySlideIdx + 1) % len]);
 
-      const cardHtml = (idx, isCenter) => {
-        const g = list[idx];
-        const rk = "gal_" + (g.id || idx);
+      const cardHtml = (posIdx, isCenter) => {
+        const { g, origIdx } = entries[posIdx];
+        const rk = "gal_" + (g.id || origIdx);
         return `
-          <div onclick="openGalleryLightbox(${idx})" class="uz-gal-card ${isCenter ? 'uz-gal-center' : 'uz-gal-side hidden sm:flex'} edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
-            <div class="aspect-[4/3] overflow-hidden edu-subtle">
+          <div onclick="openGalleryLightbox(${origIdx})" class="uz-gal-card ${isCenter ? 'uz-gal-center' : 'uz-gal-side hidden sm:flex'} edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
+            <div class="relative aspect-[4/3] overflow-hidden edu-subtle">
               <img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" />
+              ${g.category && normalizeGalleryCategoryId(g.category) !== "general" ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-bold">${_escHtml(getGalleryCategoryLabel(g.category))}</span>` : ""}
             </div>
             <div class="uz-gal-caption-bar px-3.5 flex items-center justify-between gap-2">
               <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1 leading-snug">${getItemText(g, "title")}</p>
@@ -9409,20 +9814,45 @@
       `);
     }
 
-    function openAllGalleryModal() {
+    function openAllGalleryModal(initialCat = "") {
+      activeAllGalleryCatFilter = initialCat || activeGalleryCatFilter || "সব";
       openSubpageOverlay(getSectionTitle("gallery"), `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${state.gallery.map((g, idx) => `
-            <div onclick="openGalleryLightbox(${idx})" class="edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
-              <div class="aspect-[4/3] overflow-hidden edu-subtle"><img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" /></div>
-              <div class="p-3.5 flex items-center justify-between gap-2">
-                <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${getItemText(g, "title")}</p>
-                <div class="shrink-0">${renderLoveButtonHtml("gal_" + (g.id || idx))}</div>
-              </div>
-            </div>
-          `).join("")}
+        <div class="space-y-5">
+          <div id="all-gallery-cat-bar" class="flex flex-wrap items-center justify-between gap-2.5"></div>
+          <div id="all-gallery-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       `);
+      renderAllGallerySubpageGrid();
+    }
+
+    function renderAllGallerySubpageGrid() {
+      const cats = getPortalScopeCategories(true);
+      const bar = document.getElementById("all-gallery-cat-bar");
+      if (bar) {
+        bar.innerHTML = renderScopeFilterBarHtml({
+          categories: cats,
+          activeId: activeAllGalleryCatFilter,
+          onSelectCode: "activeAllGalleryCatFilter='__CAT__'; renderAllGallerySubpageGrid();"
+        });
+      }
+      const grid = document.getElementById("all-gallery-items-grid");
+      if (!grid) return;
+      const items = (state.gallery || [])
+        .map((g, origIdx) => ({ g, origIdx }))
+        .filter(({ g }) => itemMatchesGalleryCat(g, activeAllGalleryCatFilter));
+      grid.innerHTML = items.length ? items.map(({ g, origIdx }) => `
+        <div onclick="openGalleryLightbox(${origIdx})" class="edu-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between">
+          <div class="relative aspect-[4/3] overflow-hidden edu-subtle">
+            <img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" />
+            ${g.category && normalizeGalleryCategoryId(g.category) !== "general" ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-bold">${_escHtml(getGalleryCategoryLabel(g.category))}</span>` : ""}
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${getItemText(g, "title")}</p>
+            <div class="shrink-0">${renderLoveButtonHtml("gal_" + (g.id || origIdx))}</div>
+          </div>
+        </div>
+      `).join("") : `<div class="col-span-full edu-card rounded-3xl p-8 text-center text-xs text-zinc-500">এই বিভাগে এখনো কোনো ছবি যুক্ত করা হয়নি</div>`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function openVideoModal(url, title) {
@@ -10671,7 +11101,15 @@
             if (!savedEmail) { state.adminEmail = email; saveState(); sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email }; closeAdminLogin(); openAdminPanel(); showToast("অ্যাডমিন জিমেইল সেট ও লগইন সফল হয়েছে"); return; }
             if (savedEmail && email === savedEmail) { sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email }; closeAdminLogin(); openAdminPanel(); return; }
             const mod = (state.moderators || []).find((m) => (m.email || "").toLowerCase() === email);
-            if (mod) { sessionRole = "moderator"; sessionUser = mod; closeAdminLogin(); openAdminPanel(); return; }
+            if (mod) {
+              if (mod.disabled) {
+                const err = document.getElementById("admin-login-error");
+                err.textContent = "এই মডারেটর অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে";
+                err.classList.remove("hidden");
+                return;
+              }
+              sessionRole = "moderator"; sessionUser = mod; closeAdminLogin(); openAdminPanel(); return;
+            }
             const err = document.getElementById("admin-login-error");
             err.textContent = "এই জিমেইলটি অনুমোদিত নয়";
             err.classList.remove("hidden");
@@ -10741,6 +11179,11 @@
       for (let i = 0; i < (state.moderators || []).length; i++) {
         const m = state.moderators[i];
         if ((m.email || "").toLowerCase() === em && await verifyPasswordMatch(pass, m.password)) {
+          if (m.disabled) {
+            err.textContent = "এই মডারেটর অ্যাকাউন্টটি সাময়িকভাবে বন্ধ আছে";
+            err.classList.remove("hidden");
+            return;
+          }
           loginFailedCount = 0;
           if (m.password && !isHashedPassword(m.password)) { m.password = await encodePasswordSafe(pass); saveState(); }
           sessionRole = "moderator"; sessionUser = m; closeAdminLogin(); openAdminPanel(); return;
@@ -10790,10 +11233,88 @@
       showToast("সব তথ্য ক্লাউডে সেভ ও লাইভ হয়েছে");
     }
 
-    function hasModPerm(permKey) {
+    function getAllAvailableModScopeOptions() {
+      const isMad = isMadrasahType(state?.type);
+      const depts = (state?.departments || []).map((d) => ({
+        id: "dept:" + String(d.name || "").trim(),
+        label: String(d.name || "").trim(),
+        group: "বিভাগসমূহ"
+      })).filter((x) => x.label);
+      const specials = [
+        { id: "literature", label: isMad ? "সাহিত্য পরিষদ" : "সাহিত্য ও ম্যাগাজিন", group: "কার্যক্রম ও বিভাগ" },
+        { id: "boarding", label: isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", group: "কার্যক্রম ও বিভাগ" },
+        { id: "residential", label: isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", group: "কার্যক্রম ও বিভাগ" }
+      ];
+      if (isMad) specials.push({ id: "qa", label: "দারুল ইফতা", group: "কার্যক্রম ও বিভাগ" });
+      const general = [
+        { id: "notices", label: "নোটিশ ও ডাউনলোড", group: "সাধারণ দায়িত্ব" },
+        { id: "routine", label: "রুটিন ও ক্যালেন্ডার", group: "সাধারণ দায়িত্ব" },
+        { id: "results", label: "শিক্ষার্থী ও রেজাল্ট", group: "সাধারণ দায়িত্ব" },
+        { id: "gallery", label: "গ্যালারি ও ভিডিও", group: "সাধারণ দায়িত্ব" }
+      ];
+      return { depts, specials, general, all: [...depts, ...specials, ...general] };
+    }
+
+    function getModeratorScopes(modObj = sessionUser) {
+      if (!modObj) return [];
+      if (Array.isArray(modObj.scopes) && modObj.scopes.length) return [...new Set(modObj.scopes)];
+      const legacy = [];
+      if (modObj.perms?.notices) { legacy.push("notices"); legacy.push("literature"); }
+      if (modObj.perms?.routine) legacy.push("routine");
+      if (modObj.perms?.gallery) legacy.push("gallery");
+      if (modObj.perms?.results) legacy.push("results");
+      return [...new Set(legacy)];
+    }
+
+    function hasModScope(scopeKey) {
       if (sessionRole === "master" || sessionRole === "admin") return true;
-      if (sessionRole === "moderator") return Boolean(sessionUser?.perms?.[permKey]);
+      if (sessionRole === "moderator") return getModeratorScopes(sessionUser).includes(scopeKey);
       return false;
+    }
+
+    function hasModPerm(permKey) {
+      return hasModScope(permKey);
+    }
+
+    function getModAllowedDeptNames() {
+      if (sessionRole !== "moderator") return (state?.departments || []).map((d) => String(d.name || "").trim()).filter(Boolean);
+      return getModeratorScopes(sessionUser)
+        .filter((s) => s.startsWith("dept:"))
+        .map((s) => s.slice(5).trim())
+        .filter(Boolean);
+    }
+
+    function getModAllowedGalleryScopeIds() {
+      if (sessionRole !== "moderator") return null;
+      const scopes = getModeratorScopes(sessionUser);
+      const specific = scopes.filter((s) => s.startsWith("dept:") || s === "literature" || s === "boarding" || s === "residential");
+      return specific.length ? specific : null;
+    }
+
+    function getModScopeLabel(scopeId) {
+      if (scopeId.startsWith("dept:")) return scopeId.slice(5);
+      const found = getAllAvailableModScopeOptions().all.find((x) => x.id === scopeId);
+      return found ? found.label : scopeId;
+    }
+
+    async function openAppStaffPanel() {
+      if (fbUser && fbUser.email) {
+        const em = fbUser.email.toLowerCase();
+        const emHash = await sha256Hex(em);
+        const masterHash = CAMPUS_CLOUD_DEFAULTS.masterEmailHash || "";
+        const savedEmail = (state.adminEmail || "").toLowerCase();
+        if (masterHash && emHash === masterHash) {
+          sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email: em }; openAdminPanel(); return;
+        }
+        if (savedEmail && em === savedEmail) {
+          sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email: em }; openAdminPanel(); return;
+        }
+        const mod = (state.moderators || []).find((m) => (m.email || "").toLowerCase() === em && !m.disabled);
+        if (mod) {
+          sessionRole = "moderator"; sessionUser = mod; openAdminPanel(); return;
+        }
+      }
+      openAdminAccess("admin");
     }
 
     function getAllowedAdminTabs() {
@@ -10804,23 +11325,28 @@
           { id: "master_system", label: "সিস্টেম ও সিকিউরিটি", short: "সিকিউরিটি", icon: "shield", allowed: true }
         ];
       }
+      const isMod = sessionRole === "moderator";
+      const modHasDepts = getModAllowedDeptNames().length > 0;
+      const modHasAcademic = hasModScope("notices") || hasModScope("routine") || hasModScope("literature") || modHasDepts;
+      const modHasSpecial = hasModScope("boarding") || hasModScope("residential") || hasModScope("qa");
       return [
-        { id: "home", label: "ড্যাশবোর্ড", short: "হোম", icon: "layout-dashboard", allowed: true },
-        { id: "institute", label: "প্রতিষ্ঠান", short: "প্রতিষ্ঠান", icon: "building-2", allowed: sessionRole !== "moderator" || hasModPerm("gallery") },
-        { id: "people", label: "জনবল", short: "জনবল", icon: "users", allowed: sessionRole !== "moderator" },
-        { id: "academic", label: "একাডেমিক", short: "একাডেমিক", icon: "book-open", allowed: sessionRole !== "moderator" || hasModPerm("notices") || hasModPerm("routine") },
-        { id: "results", label: "শিক্ষার্থী ও রেজাল্ট", short: "রেজাল্ট", icon: "graduation-cap", allowed: hasModPerm("results") },
-        { id: "special", label: "সেবা ও ইনবক্স", short: "সেবা", icon: "inbox", allowed: sessionRole !== "moderator" },
-        { id: "design", label: "সেটিংস", short: "সেটিংস", icon: "settings", allowed: sessionRole !== "moderator" },
+        { id: "home", label: "ড্যাশবোর্ড", short: "হোম", icon: "layout-dashboard", allowed: !isMod },
+        { id: "institute", label: isMod ? "গ্যালারি" : "প্রতিষ্ঠান", short: isMod ? "গ্যালারি" : "প্রতিষ্ঠান", icon: isMod ? "images" : "building-2", allowed: !isMod || hasModScope("gallery") },
+        { id: "people", label: "জনবল", short: "জনবল", icon: "users", allowed: !isMod },
+        { id: "academic", label: "একাডেমিক", short: "একাডেমিক", icon: "book-open", allowed: !isMod || modHasAcademic },
+        { id: "results", label: "শিক্ষার্থী ও রেজাল্ট", short: "রেজাল্ট", icon: "graduation-cap", allowed: !isMod || hasModScope("results") },
+        { id: "special", label: isMod ? "কার্যক্রম ও সেবা" : "সেবা ও ইনবক্স", short: "সেবা", icon: "inbox", allowed: !isMod || modHasSpecial },
+        { id: "design", label: "সেটিংস", short: "সেটিংস", icon: "settings", allowed: !isMod },
         { id: "master", label: "মাস্টার", short: "মাস্টার", icon: "shield", allowed: sessionRole === "master" }
       ].filter((x) => x.allowed);
     }
 
     function getAdminSubItemsFor(tabId) {
       const isMad = isMadrasahType(state?.type);
+      const isMod = sessionRole === "moderator";
       const binCount = (state?.recycleBin || []).length;
       if (tabId === "institute") {
-        return sessionRole !== "moderator"
+        return !isMod
           ? [["info", "মূল তথ্য ও হিরো", "info"], ["features", "বৈশিষ্ট্য", "sparkles"], ["leadership", "প্রশাসন ও বাণী", "user-check"], ["gallery", "গ্যালারি ও ভিডিও", "images"], ["faq", "প্রশ্ন ও মতামত", "help-circle"]]
           : [["gallery", "গ্যালারি ও ভিডিও", "images"]];
       }
@@ -10829,25 +11355,26 @@
       }
       if (tabId === "academic") {
         const arr = [];
-        if (sessionRole !== "moderator" || hasModPerm("notices")) arr.push(["notices", "নোটিশ ও ডাউনলোড", "megaphone"]);
-        if (sessionRole !== "moderator") arr.push(["depts", "বিভাগ ও শ্রেণি", "layers"]);
-        if (sessionRole !== "moderator") arr.push(["admission", "ভর্তি তথ্য", "clipboard-check"]);
-        if (sessionRole !== "moderator" || hasModPerm("routine")) arr.push(["routine", "রুটিন ও ক্যালেন্ডার", "calendar-clock"]);
-        if (sessionRole !== "moderator" || hasModPerm("notices")) arr.push(["literature", isMad ? "সাহিত্য ও দেয়ালিকা" : "সাহিত্য ও ম্যাগাজিন", "book-open"]);
-        if (sessionRole !== "moderator" && !isMad) arr.push(["sports", "খেলাধুলা ও সংস্কৃতি", "trophy"]);
+        if (!isMod || hasModScope("notices")) arr.push(["notices", "নোটিশ ও ডাউনলোড", "megaphone"]);
+        if (!isMod || getModAllowedDeptNames().length > 0) arr.push(["depts", isMod ? "আমার বিভাগ" : "বিভাগ ও শ্রেণি", "layers"]);
+        if (!isMod) arr.push(["admission", "ভর্তি তথ্য", "clipboard-check"]);
+        if (!isMod || hasModScope("routine")) arr.push(["routine", "রুটিন ও ক্যালেন্ডার", "calendar-clock"]);
+        if (!isMod || hasModScope("literature")) arr.push(["literature", isMad ? "সাহিত্য ও দেয়ালিকা" : "সাহিত্য ও ম্যাগাজিন", "book-open"]);
+        if (!isMod && !isMad) arr.push(["sports", "খেলাধুলা ও সংস্কৃতি", "trophy"]);
         return arr;
       }
       if (tabId === "results") {
         return [["students", "শিক্ষার্থী তালিকা", "users"], ["entry", "রেজাল্ট এন্ট্রি", "file-spreadsheet"], ["merit", "মেধাতালিকা", "award"], ["settings", "বিষয় ও গ্রেডিং", "sliders"]];
       }
       if (tabId === "special") {
-        const arr = [["feedback", "পরামর্শ ও অভিযোগ", "inbox"]];
-        if (isMad) arr.push(["qa", "দারুল ইফতা", "message-circle-question"]);
-        arr.push(["alumni", "প্রাক্তন শিক্ষার্থী", "graduation-cap"]);
-        arr.push(["boarding", isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", "utensils"]);
-        arr.push(["residential", isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", "bed-double"]);
-        arr.push(["fund", "অনুদান ও ব্যাংক", "landmark"]);
-        arr.push(["calendar", "কাউন্টডাউন ঘড়ি", "timer"]);
+        const arr = [];
+        if (!isMod) arr.push(["feedback", "পরামর্শ ও অভিযোগ", "inbox"]);
+        if (isMad && (!isMod || hasModScope("qa"))) arr.push(["qa", "দারুল ইফতা", "message-circle-question"]);
+        if (!isMod) arr.push(["alumni", "প্রাক্তন শিক্ষার্থী", "graduation-cap"]);
+        if (!isMod || hasModScope("boarding")) arr.push(["boarding", isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", "utensils"]);
+        if (!isMod || hasModScope("residential")) arr.push(["residential", isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", "bed-double"]);
+        if (!isMod) arr.push(["fund", "অনুদান ও ব্যাংক", "landmark"]);
+        if (!isMod) arr.push(["calendar", "কাউন্টডাউন ঘড়ি", "timer"]);
         return arr;
       }
       if (tabId === "design") {
@@ -10928,8 +11455,13 @@
 
     function openAdminPanel() {
       const tabs = getAllowedAdminTabs();
+      if (!tabs.length) { showToast("এই অ্যাকাউন্টের জন্য কোনো দায়িত্ব নির্ধারিত নেই"); return; }
       if (!tabs.some((x) => x.id === activeAdminTab)) activeAdminTab = tabs[0].id;
-      adminMobileLevel = (tabs.length === 1 && getAdminSubItemsFor(tabs[0].id).length === 0) ? 2 : 0;
+      const firstSubs = getAdminSubItemsFor(activeAdminTab);
+      if (firstSubs.length && !firstSubs.some((x) => x[0] === getActiveSubKeyFor(activeAdminTab))) {
+        setActiveSubKeyFor(activeAdminTab, firstSubs[0][0]);
+      }
+      adminMobileLevel = (tabs.length === 1 && firstSubs.length <= 1) ? 2 : 0;
       const badge = document.getElementById("admin-role-badge");
       const sHead = document.getElementById("admin-sidebar-heading");
       const roleTitle = sessionRole === "master" ? "মাস্টার প্যানেল" : (sessionRole === "moderator" ? (sessionUser?.name || "মডারেটর") : "অ্যাডমিন প্যানেল");
@@ -11013,7 +11545,7 @@
 
       if (heading) {
         if (isMobile) {
-          if (adminMobileLevel === 0) heading.textContent = sessionRole === "master" ? "মাস্টার প্যানেল" : "অ্যাডমিন প্যানেল";
+          if (adminMobileLevel === 0) heading.textContent = sessionRole === "master" ? "মাস্টার প্যানেল" : (sessionRole === "moderator" ? (sessionUser?.name || "মডারেটর প্যানেল") : "অ্যাডমিন প্যানেল");
           else if (adminMobileLevel === 1) heading.textContent = curTab?.label || "মেনু";
           else heading.textContent = curSubObj ? curSubObj[1] : (curTab?.label || "অ্যাডমিন");
         } else {
@@ -11093,11 +11625,20 @@
                   <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">মোট ভিজিটর</p><p class="text-base font-extrabold">${toBnDigits(_masterInstCache.reduce((s, r) => s + r.total, 0))}</p></div>
                 </div>
               ` : `
-                <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))}</p></div>
-                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
-                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
-                </div>
+                ${sessionRole === "moderator" ? `
+                  <div class="edu-subtle rounded-2xl p-3.5 space-y-2 text-xs">
+                    <p class="font-bold brand-text">${_escHtml(sessionUser?.name || "মডারেটর")} • অনুমোদিত দায়িত্ব</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${getModeratorScopes(sessionUser).map((sc) => `<span class="px-2.5 py-0.5 rounded-full edu-card text-[11px] font-semibold">${_escHtml(getModScopeLabel(sc))}</span>`).join("")}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))}</p></div>
+                    <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
+                    <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
+                  </div>
+                `}
               `}
               <div class="edu-subtle rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-[#1F1F24]">
                 ${allowed.map((tab) => {
@@ -11265,6 +11806,39 @@
                     </select>
                     <input id="adm-board-custom" value="${isCustomBoard ? state.board : ''}" oninput="state.board=this.value; saveState(); renderAll();" placeholder="অন্যান্য বোর্ডের নাম লিখুন" class="${isCustomBoard ? '' : 'hidden'} edu-input w-full px-3.5 py-2.5 rounded-xl mt-2" />
                   </div>
+
+                  <!-- Customizable Board Links -->
+                  <div class="sm:col-span-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800">
+                    <details class="edu-card rounded-2xl p-3.5">
+                      <summary class="font-bold cursor-pointer select-none flex items-center justify-between gap-2">
+                        <span>বোর্ড ও জরুরি লিংক কাস্টমাইজ</span>
+                        <span class="text-[11px] font-semibold ${state.visibility.boardLinks !== false ? 'text-emerald-500' : 'text-zinc-500'}">${state.visibility.boardLinks !== false ? 'চালু' : 'বন্ধ'}</span>
+                      </summary>
+                      <div class="space-y-3 mt-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                            <input type="checkbox" ${state.visibility.boardLinks !== false ? 'checked' : ''} onchange="state.visibility.boardLinks=this.checked; saveState(); renderAll(); renderAdminBody();" class="accent-[var(--brand)]" />
+                            <span>ফুটারে বোর্ড লিংক দেখান</span>
+                          </label>
+                          <button type="button" onclick="resetDefaultBoardLinks()" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] text-[11px] font-semibold cursor-pointer">ডিফল্ট লিংক</button>
+                        </div>
+                        <div class="space-y-2">
+                          ${(state.boardLinks || []).map((bl, bi) => `
+                            <div class="edu-subtle rounded-xl p-2 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                              <input value="${_escAttr(bl.title || '')}" oninput="state.boardLinks[${bi}].title=this.value; saveState(); renderAll();" placeholder="বোর্ডের নাম" class="edu-input sm:col-span-5 px-2.5 py-1.5 rounded-lg" />
+                              <input value="${_escAttr(bl.url || '')}" oninput="state.boardLinks[${bi}].url=this.value; saveState(); renderAll();" placeholder="https://..." class="edu-input sm:col-span-6 px-2.5 py-1.5 rounded-lg" />
+                              <button type="button" onclick="state.boardLinks.splice(${bi},1); saveState(); renderAll(); renderAdminBody();" class="sm:col-span-1 py-1.5 rounded-lg edu-card text-red-500 font-semibold cursor-pointer">মুছুন</button>
+                            </div>
+                          `).join("") || `<p class="text-[11px] text-zinc-500 text-center py-2">কোনো বোর্ড লিংক যুক্ত নেই</p>`}
+                        </div>
+                        <form onsubmit="addBoardLinkItem(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                          <input id="bl-title" required placeholder="নতুন বোর্ড বা লিংকের নাম *" class="edu-input px-3 py-2 rounded-xl sm:col-span-2" />
+                          <input id="bl-url" required placeholder="https://... *" class="edu-input px-3 py-2 rounded-xl sm:col-span-2" />
+                          <button type="submit" class="py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">+ যুক্ত</button>
+                        </form>
+                      </div>
+                    </details>
+                  </div>
                 </div>
               </div>
 
@@ -11421,24 +11995,34 @@
               </div>
             ` : ""}
 
-            ${activeInstSubTab === "gallery" ? `
+            ${activeInstSubTab === "gallery" ? (() => {
+              const _modGalScopes = getModAllowedGalleryScopeIds();
+              const _allGalOpts = getPortalScopeCategories(true).filter((c) => !_modGalScopes || _modGalScopes.includes(c.id));
+              const _galEntries = state.gallery.map((g, i) => ({ g, i })).filter(({ g }) => !_modGalScopes || _modGalScopes.includes(normalizeGalleryCategoryId(g.category)));
+              const _vidEntries = (state.videos || []).map((v, i) => ({ v, i })).filter(({ v }) => !_modGalScopes || _modGalScopes.includes(normalizeGalleryCategoryId(v.category)));
+              return `
               ${renderAdminLangSwitcherBar()}
               ${renderInnerToggle([["photo", "ফটো গ্যালারি"], ["video", "ভিডিও"]], activeGalAdminTab, "activeGalAdminTab")}
 
               ${activeGalAdminTab === "photo" ? `
                 <div class="space-y-3">
-                  <div class="edu-subtle rounded-2xl p-4 flex flex-wrap gap-3 items-center text-xs">
-                    <input id="ng-title" dir="${editDir}" value="${editingGalleryIdx >= 0 && state.gallery[editingGalleryIdx] ? String(getEditItemField(state.gallery[editingGalleryIdx], 'title')).replace(/"/g, '&quot;') : ''}" placeholder="ছবির ক্যাপশন লিখুন" class="edu-input flex-1 px-3.5 py-2.5 rounded-xl" />
+                  <div class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center text-xs">
+                    <input id="ng-title" dir="${editDir}" value="${editingGalleryIdx >= 0 && state.gallery[editingGalleryIdx] ? String(getEditItemField(state.gallery[editingGalleryIdx], 'title')).replace(/"/g, '&quot;') : ''}" placeholder="ছবির ক্যাপশন লিখুন" class="edu-input sm:col-span-5 px-3.5 py-2.5 rounded-xl" />
+                    <select id="ng-cat" class="edu-input sm:col-span-4 px-3.5 py-2.5 rounded-xl font-semibold">
+                      ${_allGalOpts.map((c) => `<option value="${_escAttr(c.id)}" ${editingGalleryIdx >= 0 && state.gallery[editingGalleryIdx] && normalizeGalleryCategoryId(state.gallery[editingGalleryIdx].category) === c.id ? 'selected' : ''}>${_escHtml(c.label)}</option>`).join("")}
+                    </select>
+                    <div class="sm:col-span-3 flex gap-2 justify-end">
                     ${editingGalleryIdx >= 0 ? `
-                      <button type="button" onclick="saveGalleryCaptionEdit()" class="px-5 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">ক্যাপশন আপডেট</button>
-                      <button type="button" onclick="editingGalleryIdx=-1; renderAdminBody();" class="px-4 py-2.5 rounded-full edu-card cursor-pointer">বাতিল</button>
+                      <button type="button" onclick="saveGalleryCaptionEdit()" class="px-4 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">আপডেট</button>
+                      <button type="button" onclick="editingGalleryIdx=-1; renderAdminBody();" class="px-3 py-2.5 rounded-full edu-card cursor-pointer">বাতিল</button>
                     ` : `
-                      <label class="px-5 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">ছবি আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 800, (u)=>{ const tt=document.getElementById('ng-title').value.trim()||'ক্যাম্পাস'; const obj={id:'g'+Date.now(), title:tt, url:u}; if(adminEditLang!=='bn'){ setEditItemField(obj,'title',tt); } state.gallery.unshift(obj); logActivity('গ্যালারিতে ছবি যুক্ত'); saveState(); renderAll(); renderAdminBody(); showToast('ছবি যুক্ত হয়েছে'); })" /></label>
+                      <label class="w-full text-center px-4 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">ছবি আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 800, (u)=>{ const tt=document.getElementById('ng-title').value.trim()||'ক্যাম্পাস'; const ct=document.getElementById('ng-cat')?.value||'general'; const obj={id:'g'+Date.now(), title:tt, category:ct, url:u}; if(adminEditLang!=='bn'){ setEditItemField(obj,'title',tt); } state.gallery.unshift(obj); logActivity('গ্যালারিতে ছবি যুক্ত'); saveState(); renderAll(); renderAdminBody(); showToast('ছবি যুক্ত হয়েছে'); })" /></label>
                     `}
+                    </div>
                   </div>
-                  ${renderBulkBarHtml("gallery", state.gallery.map((_, i) => i))}
+                  ${renderBulkBarHtml("gallery", _galEntries.map((x) => x.i))}
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    ${state.gallery.map((g, i) => `
+                    ${_galEntries.map(({ g, i }) => `
                       <div class="rounded-2xl overflow-hidden edu-card flex flex-col">
                         <div class="relative aspect-[4/3]">
                           <img src="${g.url}" class="w-full h-full object-cover" />
@@ -11448,22 +12032,28 @@
                             <button type="button" onclick="softDeleteItem('gallery', ${i}, 'ছবি')" class="px-2 py-0.5 rounded-full bg-black/80 text-red-400 text-[10px] cursor-pointer">মুছুন</button>
                           </div>
                         </div>
-                        <p class="p-2 text-[11px] truncate text-zinc-500">${getEditItemField(g, 'title') || g.title}</p>
+                        <div class="p-2 space-y-0.5">
+                          <p class="text-[11px] font-semibold truncate">${getEditItemField(g, 'title') || g.title}</p>
+                          <p class="text-[10px] brand-text truncate">${_escHtml(getGalleryCategoryLabel(g.category))}</p>
+                        </div>
                       </div>
-                    `).join("")}
+                    `).join("") || `<p class="col-span-full text-center text-xs text-zinc-500 py-6">কোনো ছবি নেই</p>`}
                   </div>
                 </div>
               ` : `
                 <div class="space-y-3">
-                  <form onsubmit="addVideoItem(event)" class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <form onsubmit="addVideoItem(event)" class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                     <input id="nv-title" dir="${editDir}" required placeholder="ভিডিওর শিরোনাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
                     <input id="nv-url" required placeholder="YouTube বা Facebook লিংক *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <select id="nv-cat" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">
+                      ${_allGalOpts.map((c) => `<option value="${_escAttr(c.id)}">${_escHtml(c.label)}</option>`).join("")}
+                    </select>
                     <button type="submit" class="py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">ভিডিও যুক্ত করুন</button>
                   </form>
-                  <div class="space-y-1.5">${(state.videos || []).map((v, i) => `<div class="edu-card rounded-xl p-3 flex justify-between items-center text-xs"><span class="truncate font-semibold">${getEditItemField(v, 'title') || v.title}</span><button type="button" onclick="confirmDelete('ভিডিও', ()=>{ state.videos.splice(${i},1); saveState(); renderAll(); renderAdminBody(); })" class="text-red-500 cursor-pointer shrink-0">মুছুন</button></div>`).join("")}</div>
+                  <div class="space-y-1.5">${_vidEntries.map(({ v, i }) => `<div class="edu-card rounded-xl p-3 flex justify-between items-center text-xs gap-2"><div class="min-w-0"><span class="truncate block font-semibold">${getEditItemField(v, 'title') || v.title}</span><span class="text-[10px] brand-text">${_escHtml(getGalleryCategoryLabel(v.category))}</span></div><button type="button" onclick="confirmDelete('ভিডিও', ()=>{ state.videos.splice(${i},1); saveState(); renderAll(); renderAdminBody(); })" class="text-red-500 cursor-pointer shrink-0">মুছুন</button></div>`).join("")}</div>
                 </div>
               `}
-            ` : ""}
+            `; })() : ""}
 
             ${activeInstSubTab === "faq" ? `
               ${renderInnerToggle([["faq", `প্রশ্নোত্তর`], ["reviews", `মতামত`]], activeFaqAdminTab, "activeFaqAdminTab")}
@@ -11542,7 +12132,7 @@
                     ${adminEditLang === "bn" ? `
                       <select id="nt-dept" onchange="document.getElementById('nt-dept-custom').classList.toggle('hidden', this.value !== '__custom__');" class="edu-input w-full px-3.5 py-2.5 rounded-xl">
                         <option value="">বিভাগ নির্বাচন করুন</option>
-                        ${[...new Set([...(state.departments || []).map((d) => d.name), ...(et?.dept ? [et.dept] : [])])].filter(Boolean).map((dn) => `<option value="${dn}" ${et && et.dept === dn ? 'selected' : ''}>${dn}</option>`).join("")}
+                        ${[...new Set([...(state.departments || []).map((d) => d.name), ...(state.visibility.literature !== false ? ["সাহিত্য পরিষদ"] : []), ...(state.specialModules?.boarding?.enabled ? ["বোর্ডিং"] : []), ...(state.specialModules?.residential?.enabled ? ["আবাসিক"] : []), ...(et?.dept ? [et.dept] : [])])].filter(Boolean).map((dn) => `<option value="${dn}" ${et && et.dept === dn ? 'selected' : ''}>${dn}</option>`).join("")}
                         <option value="__custom__">+ নতুন বিভাগ লিখুন</option>
                       </select>
                       <input id="nt-dept-custom" placeholder="নতুন বিভাগের নাম লিখুন" class="hidden edu-input w-full px-3 py-2 rounded-xl mt-1.5" />
@@ -11674,13 +12264,15 @@
         const el = editingLitIdx >= 0 ? state.literature[editingLitIdx] : null;
         const ai = state.admissionInfo || {};
 
+        const _isModAcad = sessionRole === "moderator";
+        const _modDeptsList = getModAllowedDeptNames();
         const subTabs = [
-          { k: "notices", lbl: "নোটিশ ও ডাউনলোড", ok: hasModPerm("notices") },
-          { k: "depts", lbl: "বিভাগ ও শ্রেণি", ok: sessionRole !== "moderator" },
-          { k: "admission", lbl: "ভর্তি তথ্য", ok: sessionRole !== "moderator" },
-          { k: "routine", lbl: "রুটিন, ছুটি ও ক্যালেন্ডার", ok: hasModPerm("routine") },
-          { k: "literature", lbl: isMad ? "সাহিত্য ও দেয়ালিকা" : "সাহিত্য", ok: sessionRole !== "moderator" || hasModPerm("notices") },
-          { k: "sports", lbl: "খেলাধুলা ও সংস্কৃতি", ok: !isMad && sessionRole !== "moderator" }
+          { k: "notices", lbl: "নোটিশ ও ডাউনলোড", ok: !_isModAcad || hasModScope("notices") },
+          { k: "depts", lbl: _isModAcad ? "আমার বিভাগ" : "বিভাগ ও শ্রেণি", ok: !_isModAcad || _modDeptsList.length > 0 },
+          { k: "admission", lbl: "ভর্তি তথ্য", ok: !_isModAcad },
+          { k: "routine", lbl: "রুটিন, ছুটি ও ক্যালেন্ডার", ok: !_isModAcad || hasModScope("routine") },
+          { k: "literature", lbl: isMad ? "সাহিত্য ও দেয়ালিকা" : "সাহিত্য", ok: !_isModAcad || hasModScope("literature") },
+          { k: "sports", lbl: "খেলাধুলা ও সংস্কৃতি", ok: !isMad && !_isModAcad }
         ].filter((x) => x.ok).map((x) => [x.k, x.lbl]);
         if (!subTabs.some((x) => x[0] === activeAcademicAdminSubTab) && subTabs.length) activeAcademicAdminSubTab = subTabs[0][0];
 
@@ -11774,6 +12366,29 @@
                   ${renderScopeLeadersManagerHtml("dept", activeDeptLeadersIdx, isMad)}
                 </div>
               ` : `
+              ${sessionRole === "moderator" ? (() => {
+                const _allowedDns = getModAllowedDeptNames();
+                const _myDepts = state.departments.map((d, i) => ({ d, i })).filter(({ d }) => _allowedDns.includes(String(d.name || "").trim()));
+                return `
+                  ${renderAdminLangSwitcherBar()}
+                  <div class="space-y-2.5">
+                    ${_myDepts.map(({ d, i }) => {
+                      const ldCount = (d.leaders || []).length;
+                      return `
+                      <div class="edu-card rounded-2xl p-4 flex flex-wrap justify-between items-center gap-2 text-xs">
+                        <div class="min-w-0">
+                          <p class="font-bold text-sm truncate">${getEditItemField(d, 'name') || d.name}</p>
+                          <p class="text-zinc-500 truncate mt-0.5">${ldCount ? `${toBnDigits(ldCount)} জন দায়িত্বশীল • ` : ''}${d.classes || ''}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
+                          <button type="button" onclick="activeDeptLeadersIdx=${i}; renderAdminBody();" class="px-3 py-1.5 rounded-full brand-soft brand-text font-semibold cursor-pointer">দায়িত্বশীল</button>
+                          <button type="button" onclick="openAdminEditPopup('dept', ${i})" class="px-3.5 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">বিভাগ এডিট</button>
+                        </div>
+                      </div>`;
+                    }).join("") || `<p class="text-center text-xs text-zinc-500 py-8 edu-subtle rounded-2xl">নির্ধারিত বিভাগটি পাওয়া যায়নি</p>`}
+                  </div>
+                `;
+              })() : `
               ${renderInnerToggle([["depts", `বিভাগসমূহ`], ["classes", `${clsLbl} তালিকা`]], activeDeptAdminTab, "activeDeptAdminTab")}
 
               ${activeDeptAdminTab === "classes" ? `
@@ -11836,6 +12451,7 @@
                     }).join("")}</div>
                   `}
                 </div>
+              `}
               `}
               `}
             ` : ""}
@@ -12422,14 +13038,15 @@
       else if (activeAdminTab === "special") {
         const sm = state.specialModules;
         const fbc = state.feedbackConfig;
+        const _isModSp = sessionRole === "moderator";
         const subTabs = [
-          { k: "feedback", lbl: "অভিযোগ ইনবক্স", show: true },
-          { k: "qa", lbl: "দারুল ইফতা", show: isMad },
-          { k: "alumni", lbl: "প্রাক্তন আবেদন", show: true },
-          { k: "boarding", lbl: isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", show: true },
-          { k: "residential", lbl: isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", show: true },
-          { k: "fund", lbl: "অনুদান ও ব্যাংক", show: true },
-          { k: "calendar", lbl: "কাউন্টডাউন ঘড়ি", show: true }
+          { k: "feedback", lbl: "অভিযোগ ইনবক্স", show: !_isModSp },
+          { k: "qa", lbl: "দারুল ইফতা", show: isMad && (!_isModSp || hasModScope("qa")) },
+          { k: "alumni", lbl: "প্রাক্তন আবেদন", show: !_isModSp },
+          { k: "boarding", lbl: isMad ? "বোর্ডিং ও খাবার" : "খাবার ও মেস", show: !_isModSp || hasModScope("boarding") },
+          { k: "residential", lbl: isMad ? "আবাসিক (দারুল ইকামা)" : "আবাসিক ও ছাত্রাবাস", show: !_isModSp || hasModScope("residential") },
+          { k: "fund", lbl: "অনুদান ও ব্যাংক", show: !_isModSp },
+          { k: "calendar", lbl: "কাউন্টডাউন ঘড়ি", show: !_isModSp }
         ].filter((x) => x.show).map((x) => [x.k, x.lbl]);
         if (!subTabs.some((x) => x[0] === activeSpecialSubTab)) activeSpecialSubTab = subTabs[0][0];
 
@@ -13059,6 +13676,7 @@
                   <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.noticePill !== false ? 'checked' : ''} onchange="state.visibility.noticePill=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>ওপরের নোটিশ পিল</span></label>
                   <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.floatingContact !== false ? 'checked' : ''} onchange="state.visibility.floatingContact=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>নিচে হোয়াটসঅ্যাপ আইকন</span></label>
                   <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.pardaMode ? 'checked' : ''} onchange="state.visibility.pardaMode=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>শিক্ষিকা পর্দা মোড</span></label>
+                  <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.boardLinks !== false ? 'checked' : ''} onchange="state.visibility.boardLinks=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>বোর্ড লিংক</span></label>
                   ${isMad ? `<label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.hijriDate ? 'checked' : ''} onchange="state.visibility.hijriDate=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>হিজরি তারিখ</span></label>` : ""}
                 </div>
                 <div class="space-y-2">
@@ -13078,24 +13696,70 @@
 
             ${activeDesignSubTab === "security" ? `
               <div class="space-y-4 text-xs">
-                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
-                  <h4 class="font-bold text-sm brand-text">মডারেটর অ্যাকাউন্ট</h4>
-                  <form onsubmit="addModeratorAccount(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <input id="mod-name" required placeholder="নাম *" class="edu-input px-3 py-2 rounded-xl" />
-                    <input id="mod-email" type="email" required placeholder="জিমেইল *" class="edu-input px-3 py-2 rounded-xl" />
-                    <div class="relative">
-                      <input id="mod-pass" type="password" required minlength="6" placeholder="পাসওয়ার্ড *" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
-                      <button type="button" onclick="togglePassVis('mod-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                    <div class="sm:col-span-3 flex flex-wrap gap-3 py-1">
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mp-notices" type="checkbox" checked class="accent-[var(--brand)]" /><span>নোটিশ ও সাহিত্য</span></label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mp-routine" type="checkbox" checked class="accent-[var(--brand)]" /><span>রুটিন</span></label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mp-gallery" type="checkbox" checked class="accent-[var(--brand)]" /><span>গ্যালারি</span></label>
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mp-results" type="checkbox" checked class="accent-[var(--brand)]" /><span>শিক্ষার্থী ও রেজাল্ট</span></label>
-                    </div>
-                    <button type="submit" class="sm:col-span-3 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">+ মডারেটর যুক্ত করুন</button>
-                  </form>
-                  <div class="space-y-1.5">${(state.moderators || []).map((m, i) => `<div class="edu-card rounded-xl p-3 flex justify-between items-center"><div><strong>${m.name}</strong> • ${m.email}</div><button type="button" onclick="state.moderators.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}</div>
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm brand-text">মডারেটর ও দায়িত্ব বণ্টন</h4>
+                    <span class="text-[11px] text-zinc-500">যে কাজ সিলেক্ট করবেন, মডারেটর শুধু সেটাই দেখতে ও এডিট করতে পারবে</span>
+                  </div>
+                  ${(() => {
+                    const scOpts = getAllAvailableModScopeOptions();
+                    const renderGroup = (title, items) => items.length ? `
+                      <div class="space-y-1.5">
+                        <p class="text-[11px] font-bold text-zinc-500">${title}</p>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${items.map((it) => `
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full edu-card hover:border-[var(--brand)] cursor-pointer select-none transition-colors">
+                              <input type="checkbox" name="mod-scope-chk" value="${_escAttr(it.id)}" class="accent-[var(--brand)] cursor-pointer" />
+                              <span class="font-semibold">${_escHtml(it.label)}</span>
+                            </label>
+                          `).join("")}
+                        </div>
+                      </div>
+                    ` : "";
+                    return `
+                      <form onsubmit="addModeratorAccount(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <input id="mod-name" required placeholder="মডারেটরের নাম *" class="edu-input px-3 py-2 rounded-xl" />
+                          <input id="mod-email" type="email" required placeholder="জিমেইল *" class="edu-input px-3 py-2 rounded-xl" />
+                          <div class="relative">
+                            <input id="mod-pass" type="password" required minlength="6" placeholder="পাসওয়ার্ড *" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
+                            <button type="button" onclick="togglePassVis('mod-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+                        <div class="edu-card rounded-2xl p-3.5 space-y-3">
+                          ${renderGroup("বিভাগ নির্বাচন করুন", scOpts.depts)}
+                          ${renderGroup("কার্যক্রম নির্বাচন করুন", scOpts.specials)}
+                          ${renderGroup("সাধারণ দায়িত্ব নির্বাচন করুন", scOpts.general)}
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-full brand-bg text-white font-bold cursor-pointer">+ মডারেটর যুক্ত করুন</button>
+                      </form>
+                    `;
+                  })()}
+                  <div class="space-y-2">
+                    ${(state.moderators || []).map((m, i) => {
+                      const scs = getModeratorScopes(m);
+                      return `
+                      <div class="edu-card rounded-2xl p-3.5 space-y-2 ${m.disabled ? 'opacity-65' : ''}">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              <strong class="text-sm truncate">${_escHtml(m.name)}</strong>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.disabled ? 'bg-rose-500/15 text-rose-500' : 'bg-emerald-500/15 text-emerald-500'}">${m.disabled ? 'বন্ধ' : 'সচল'}</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-500 truncate">${_escHtml(m.email)}</p>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openEditModeratorScopesModal(${i})" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">দায়িত্ব</button>
+                            <button type="button" onclick="toggleModeratorDisabled(${i})" class="px-3 py-1 rounded-full edu-subtle font-semibold cursor-pointer ${m.disabled ? 'text-emerald-500' : 'text-amber-500'}">${m.disabled ? 'চালু' : 'বন্ধ'}</button>
+                            <button type="button" onclick="confirmDelete('মডারেটর', ()=>{ state.moderators.splice(${i},1); saveState(); renderAdminBody(); })" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                          ${scs.map((sc) => `<span class="px-2.5 py-0.5 rounded-full brand-soft brand-text text-[10.5px] font-bold">${_escHtml(getModScopeLabel(sc))}</span>`).join("") || `<span class="text-[11px] text-zinc-500">কোনো দায়িত্ব সিলেক্ট করা নেই</span>`}
+                        </div>
+                      </div>`;
+                    }).join("") || `<p class="text-center text-zinc-500 py-3">এখনো কোনো মডারেটর যুক্ত করা হয়নি</p>`}
+                  </div>
                 </div>
 
                 <div class="edu-subtle rounded-2xl p-4 space-y-2.5">
@@ -13540,11 +14204,17 @@
           </div>`;
       } else if (kind === "gallery") {
         const it = state.gallery[idx]; if (!it) return;
-        title = "ছবির ক্যাপশন সম্পাদনা";
+        title = "ছবির তথ্য সম্পাদনা";
+        const _mgs = getModAllowedGalleryScopeIds();
+        const _gOpts = getPortalScopeCategories(true).filter((c) => !_mgs || _mgs.includes(c.id));
+        const _curCat = normalizeGalleryCategoryId(it.category);
         fieldsHtml = `
           <div class="space-y-3">
             <img src="${it.url}" class="w-full max-h-48 object-cover rounded-2xl edu-subtle" />
             <input id="pe-title" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'title'))}" required placeholder="ছবির ক্যাপশন *" class="edu-input w-full px-3.5 py-2.5 rounded-xl" />
+            <select id="pe-gcat" class="edu-input w-full px-3.5 py-2.5 rounded-xl font-semibold">
+              ${_gOpts.map((c) => `<option value="${_escAttr(c.id)}" ${_curCat === c.id ? 'selected' : ''}>${_escHtml(c.label)}</option>`).join("")}
+            </select>
           </div>`;
       } else if (kind === "faq") {
         const it = (state.faqs || [])[idx]; if (!it) return;
@@ -13567,7 +14237,7 @@
         const it = state.teachers[idx]; if (!it) return;
         title = "শিক্ষক তথ্য সম্পাদনা";
         _popupPhotos.main = it.photo || "";
-        const deptOpts = [...new Set([...(state.departments || []).map((d) => d.name), ...(it.dept ? [it.dept] : [])])].filter(Boolean);
+        const deptOpts = [...new Set([...(state.departments || []).map((d) => d.name), ...(state.visibility.literature !== false ? ["সাহিত্য পরিষদ"] : []), ...(state.specialModules?.boarding?.enabled ? ["বোর্ডিং"] : []), ...(state.specialModules?.residential?.enabled ? ["আবাসিক"] : []), ...(it.dept ? [it.dept] : [])])].filter(Boolean);
         fieldsHtml = `
           <div class="space-y-3">
             <div class="flex items-center gap-3">
@@ -13686,7 +14356,7 @@
         fieldsHtml = `
           <div class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input id="pe-name" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'name'))}" required placeholder="বিভাগের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+              <input id="pe-name" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'name'))}" ${sessionRole === 'moderator' && adminEditLang === 'bn' ? 'readonly title="বিভাগের নাম শুধু মূল অ্যাডমিন পরিবর্তন করতে পারবেন"' : ''} required placeholder="বিভাগের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl ${sessionRole === 'moderator' && adminEditLang === 'bn' ? 'opacity-70 cursor-not-allowed' : ''}" />
               <select id="pe-gender" class="edu-input px-3 py-2.5 rounded-xl">
                 <option value="">শিক্ষার্থী ধরন • প্রতিষ্ঠানের নিয়ম</option>
                 ${["শুধু ছাত্র", "শুধু ছাত্রী", "ছাত্র ও ছাত্রী"].map((g) => `<option value="${g}" ${(it.studentGender || it.branch) === g ? 'selected' : ''}>${g}</option>`).join("")}
@@ -13967,6 +14637,8 @@
       } else if (kind === "gallery") {
         const obj = state.gallery[idx]; if (!obj) return;
         const tt = document.getElementById("pe-title").value.trim() || "ক্যাম্পাস";
+        const gc = document.getElementById("pe-gcat")?.value;
+        if (gc) obj.category = gc;
         setEditItemField(obj, "title", tt); if (!obj.title) obj.title = tt;
       } else if (kind === "faq") {
         const obj = state.faqs[idx]; if (!obj) return;
@@ -14026,7 +14698,7 @@
         setEditItemField(obj, "title", tt); if (!obj.title) obj.title = tt;
       } else if (kind === "dept") {
         const obj = state.departments[idx]; if (!obj) return;
-        const nm = document.getElementById("pe-name")?.value.trim() || "";
+        const nm = (sessionRole === "moderator" && adminEditLang === "bn") ? (obj.name || "") : (document.getElementById("pe-name")?.value.trim() || "");
         const cls = document.getElementById("pe-classes")?.value.trim() || "";
         const ds = document.getElementById("pe-desc")?.value.trim() || "";
         const adm = document.getElementById("pe-adm")?.value.trim() || "";
@@ -14229,13 +14901,15 @@
     function saveGalleryCaptionEdit() {
       if (editingGalleryIdx < 0 || !state.gallery[editingGalleryIdx]) return;
       const tt = document.getElementById("ng-title").value.trim() || "ক্যাম্পাস";
+      const ct = document.getElementById("ng-cat")?.value || "general";
       const obj = state.gallery[editingGalleryIdx];
+      obj.category = ct;
       setEditItemField(obj, "title", tt);
       if (!obj.title) obj.title = tt;
       editingGalleryIdx = -1;
-      saveState(); renderAll(); renderAdminBody(); showToast("ক্যাপশন আপডেট হয়েছে");
+      saveState(); renderAll(); renderAdminBody(); showToast("ছবির তথ্য আপডেট হয়েছে");
     }
-    function addVideoItem(e) { e.preventDefault(); const tt = document.getElementById("nv-title").value.trim(); const obj = { id: "v" + Date.now(), title: tt, url: document.getElementById("nv-url").value.trim() }; if (adminEditLang !== "bn") setEditItemField(obj, "title", tt); state.videos.unshift(obj); logActivity("ভিডিও যুক্ত"); saveState(); renderAll(); renderAdminBody(); showToast("ভিডিও যুক্ত হয়েছে"); }
+    function addVideoItem(e) { e.preventDefault(); const tt = document.getElementById("nv-title").value.trim(); const ct = document.getElementById("nv-cat")?.value || "general"; const obj = { id: "v" + Date.now(), title: tt, category: ct, url: document.getElementById("nv-url").value.trim() }; if (adminEditLang !== "bn") setEditItemField(obj, "title", tt); state.videos.unshift(obj); logActivity("ভিডিও যুক্ত"); saveState(); renderAll(); renderAdminBody(); showToast("ভিডিও যুক্ত হয়েছে"); }
     function addBoardStatEntry(e) { e.preventDefault(); state.boardStats.unshift({ exam: document.getElementById("bs-exam").value.trim(), year: document.getElementById("bs-year").value.trim(), passRate: document.getElementById("bs-rate").value.trim(), gpa5: document.getElementById("bs-gpa5").value.trim() }); saveState(); renderAll(); renderAdminBody(); }
 
     function saveLiteratureItem(e) {
@@ -16671,11 +17345,124 @@
       showToast("প্রতিষ্ঠান অ্যাডমিনের নতুন পাসওয়ার্ড সেট হয়েছে");
     }
 
+    function addBoardLinkItem(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.boardLinks)) state.boardLinks = [];
+      const title = document.getElementById("bl-title")?.value.trim() || "";
+      const url = document.getElementById("bl-url")?.value.trim() || "";
+      if (!title || !url) return;
+      state.boardLinks.push({ title, url });
+      state.visibility.boardLinks = true;
+      logActivity(`বোর্ড লিংক যুক্ত • ${title}`);
+      saveState(); renderAll(); renderAdminBody(); showToast("বোর্ড লিংক যুক্ত হয়েছে");
+    }
+
+    function resetDefaultBoardLinks() {
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.qawmi;
+      state.boardLinks = (meta.links || []).map((l) => ({ title: l.title, url: l.url }));
+      state.visibility.boardLinks = true;
+      saveState(); renderAll(); renderAdminBody(); showToast("ডিফল্ট বোর্ড লিংক রিস্টোর হয়েছে");
+    }
+
     async function addModeratorAccount(e) {
       e.preventDefault();
+      const scopes = [...document.querySelectorAll('input[name="mod-scope-chk"]:checked')].map((el) => el.value);
+      if (!scopes.length) { showToast("কমপক্ষে একটি বিভাগ বা দায়িত্ব সিলেক্ট করুন"); return; }
+      const email = document.getElementById("mod-email").value.trim().toLowerCase();
+      if ((state.moderators || []).some((m) => (m.email || "").toLowerCase() === email)) {
+        showToast("এই জিমেইলে আগেই মডারেটর আছে");
+        return;
+      }
       const hashed = await encodePasswordSafe(document.getElementById("mod-pass").value.trim());
-      state.moderators.push({ id: "mod" + Date.now(), name: document.getElementById("mod-name").value.trim(), email: document.getElementById("mod-email").value.trim().toLowerCase(), password: hashed, perms: { notices: document.getElementById("mp-notices").checked, routine: document.getElementById("mp-routine").checked, gallery: document.getElementById("mp-gallery").checked, results: document.getElementById("mp-results").checked } });
-      logActivity("নতুন মডারেটর যুক্ত"); saveState(); renderAdminBody(); showToast("মডারেটর অ্যাকাউন্ট তৈরি হয়েছে");
+      state.moderators.push({
+        id: "mod" + Date.now(),
+        name: document.getElementById("mod-name").value.trim(),
+        email,
+        password: hashed,
+        disabled: false,
+        scopes,
+        perms: {
+          notices: scopes.includes("notices"),
+          routine: scopes.includes("routine"),
+          gallery: scopes.includes("gallery"),
+          results: scopes.includes("results")
+        }
+      });
+      logActivity(`নতুন মডারেটর যুক্ত • ${scopes.map(getModScopeLabel).slice(0, 2).join(", ")}`);
+      saveState(); renderAdminBody(); showToast("মডারেটর অ্যাকাউন্ট তৈরি হয়েছে");
+    }
+
+    function toggleModeratorDisabled(idx) {
+      const m = (state.moderators || [])[idx];
+      if (!m) return;
+      m.disabled = !m.disabled;
+      logActivity(`মডারেটর ${m.disabled ? 'বন্ধ' : 'চালু'} • ${m.name}`);
+      saveState(); renderAdminBody();
+      showToast(m.disabled ? "মডারেটর অ্যাক্সেস বন্ধ করা হয়েছে" : "মডারেটর অ্যাক্সেস চালু করা হয়েছে");
+    }
+
+    function openEditModeratorScopesModal(idx) {
+      const m = (state.moderators || [])[idx];
+      if (!m) return;
+      const curScopes = getModeratorScopes(m);
+      const scOpts = getAllAvailableModScopeOptions();
+      const grp = (title, items) => items.length ? `
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-zinc-500">${title}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${items.map((it) => `
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] cursor-pointer select-none">
+                <input type="checkbox" name="edit-mod-scope-chk" value="${_escAttr(it.id)}" ${curScopes.includes(it.id) ? 'checked' : ''} class="accent-[var(--brand)] cursor-pointer" />
+                <span class="font-semibold">${_escHtml(it.label)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+      const box = document.getElementById("admin-edit-modal-box");
+      if (!box) return;
+      box.innerHTML = `
+        <form onsubmit="saveEditModeratorScopes(event, ${idx})" class="space-y-4 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base brand-text">${_escHtml(m.name)} • দায়িত্ব সম্পাদনা</h3>
+            <button type="button" onclick="closeAdminEditPopup()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-3">
+            ${grp("বিভাগসমূহ", scOpts.depts)}
+            ${grp("কার্যক্রম", scOpts.specials)}
+            ${grp("সাধারণ দায়িত্ব", scOpts.general)}
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeAdminEditPopup()" class="px-4 py-2 rounded-full edu-subtle font-semibold cursor-pointer">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-full brand-bg text-white font-bold cursor-pointer">সংরক্ষণ করুন</button>
+          </div>
+        </form>
+      `;
+      const em = document.getElementById("admin-edit-modal");
+      const wasHidden = em.classList.contains("hidden");
+      em.classList.remove("hidden");
+      if (wasHidden) _pushUiLayerHistory("admin-edit");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveEditModeratorScopes(e, idx) {
+      e.preventDefault();
+      const m = (state.moderators || [])[idx];
+      if (!m) return;
+      const scopes = [...document.querySelectorAll('input[name="edit-mod-scope-chk"]:checked')].map((el) => el.value);
+      if (!scopes.length) { showToast("কমপক্ষে একটি দায়িত্ব সিলেক্ট করুন"); return; }
+      m.scopes = scopes;
+      m.perms = {
+        notices: scopes.includes("notices"),
+        routine: scopes.includes("routine"),
+        gallery: scopes.includes("gallery"),
+        results: scopes.includes("results")
+      };
+      logActivity(`মডারেটর দায়িত্ব আপডেট • ${m.name}`);
+      saveState();
+      closeAdminEditPopup();
+      renderAdminBody();
+      showToast("মডারেটরের দায়িত্ব আপডেট হয়েছে");
     }
 
     function addNewAcademicYear() {
